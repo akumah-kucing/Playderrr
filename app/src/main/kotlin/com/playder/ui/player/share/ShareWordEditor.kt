@@ -370,6 +370,7 @@ private fun MakeItCard(
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 500f),
         label = "makeItLit",
     )
+    val rowSurface = MenuRowSurface
     Column(
         modifier
             .graphicsLayer {
@@ -379,7 +380,7 @@ private fun MakeItCard(
             }
             .pressBounce(interaction)
             .clip(RoundedCornerShape(14.dp))
-            .drawBehind { drawRect(lerp(MenuRowSurface, CardLit, lit.value.coerceIn(0f, 1f))) }
+            .drawBehind { drawRect(lerp(rowSurface, CardLit, lit.value.coerceIn(0f, 1f))) }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {

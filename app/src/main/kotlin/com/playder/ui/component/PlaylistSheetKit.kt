@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.media3.exoplayer.offline.Download
 import coil3.compose.AsyncImage
 import com.playder.R
+import com.playder.ui.theme.PlayderTheme
 import com.playder.ui.utils.resize
 import com.playder.ui.player.menu.MenuRowSurface
 
@@ -74,7 +75,7 @@ internal fun SheetLabel(text: String, modifier: Modifier = Modifier) {
         text = text,
         fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
-        color = Color.White,
+        color = PlayderTheme.colors.textPrimary,
         modifier = modifier,
     )
 }
@@ -92,6 +93,7 @@ internal fun SheetTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     leading: (@Composable () -> Unit)? = null,
 ) {
+    val colors = PlayderTheme.colors
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -100,13 +102,13 @@ internal fun SheetTextField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         textStyle = TextStyle(
-            color = Color.White,
+            color = colors.textPrimary,
             fontFamily = InterFontFamily,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             letterSpacing = (-0.03).em,
         ),
-        cursorBrush = SolidColor(Color.White),
+        cursorBrush = SolidColor(colors.textPrimary),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner ->
             Row(
@@ -128,7 +130,7 @@ internal fun SheetTextField(
                             text = placeholder,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color.White.copy(alpha = 0.4f),
+                            color = colors.textTertiary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -170,6 +172,9 @@ internal fun SheetPillButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val colors = PlayderTheme.colors
+    val buttonBg = if (colors.isDark) lerp(MenuRowSurface, Color.White, 0.22f) else colors.actionContainer
+    val buttonFg = if (colors.isDark) Color.White else colors.actionContent
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -177,7 +182,7 @@ internal fun SheetPillButton(
             .heightIn(min = ControlMinHeight)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(RoundedCornerShape(percent = 50))
-            .background(lerp(MenuRowSurface, Color.White, 0.22f))
+            .background(buttonBg)
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -190,7 +195,7 @@ internal fun SheetPillButton(
             text = text,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White,
+            color = buttonFg,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -217,6 +222,7 @@ internal fun SheetOptionRow(
     leading: @Composable () -> Unit,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
+    val colors = PlayderTheme.colors
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -237,7 +243,7 @@ internal fun SheetOptionRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = colors.textPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -246,7 +252,7 @@ internal fun SheetOptionRow(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    color = Color.White.copy(alpha = 0.55f),
+                    color = colors.textSecondary,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -260,13 +266,13 @@ internal fun SheetOptionRow(
 /** How big a row's icon is drawn. There's no disc behind it any more, so the glyph itself is the marker. */
 internal val SheetIconSize = 20.dp
 
-/** The plain white icon every row of the sheets starts with. */
+/** The plain icon every row of the sheets starts with. */
 @Composable
 internal fun SheetIcon(
     icon: Int,
     modifier: Modifier = Modifier,
     size: Dp = SheetIconSize,
-    tint: Color = Color.White,
+    tint: Color = PlayderTheme.colors.textPrimary,
 ) {
     Icon(
         painter = painterResource(icon),
@@ -319,7 +325,7 @@ internal fun SheetHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = PlayderTheme.colors.textPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -328,7 +334,7 @@ internal fun SheetHeader(
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = PlayderTheme.colors.textSecondary,
                     fontSize = 13.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -351,7 +357,7 @@ internal fun SheetHeaderButton(
     icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = Color.White,
+    tint: Color = PlayderTheme.colors.textPrimary,
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -441,7 +447,7 @@ internal fun SheetActionCard(
         Spacer(Modifier.height(16.dp))
         Text(
             text = title,
-            color = Color.White,
+            color = PlayderTheme.colors.textPrimary,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
@@ -472,7 +478,7 @@ internal fun SheetDownloadCard(
         Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> SheetActionCard(
             icon = {
                 CircularProgressIndicator(
-                    color = Color.White,
+                    color = PlayderTheme.colors.textPrimary,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(24.dp),
                 )
@@ -518,7 +524,7 @@ internal fun SheetSearchLauncher(
             text = placeholder,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
-            color = Color.White.copy(alpha = 0.4f),
+            color = PlayderTheme.colors.textTertiary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

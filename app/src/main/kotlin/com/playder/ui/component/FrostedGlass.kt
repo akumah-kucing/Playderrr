@@ -5,6 +5,7 @@ package com.playder.ui.component
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -19,26 +20,30 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.dp
+import com.playder.ui.theme.PlayderTheme
 
 /*
- * The floating chrome, the nav bar and the mini player, drawn to the Figma: #131313 at 78% over
- * the blurred app, a 2px white hairline at 5% just inside the edge, and a faint shadow under it.
- * Both bars use what's here, so they can't drift apart.
+ * The floating chrome, the nav bar and the mini player, drawn to the Figma: dark glass in dark
+ * mode and light frosted glass in light mode, with a 2px hairline just inside the edge and a faint
+ * shadow under it. Both bars use what's here, so they can't drift apart.
  */
 
 /** How much of the chrome colour covers the blurred app. */
 private const val FrostTintAlpha = 0.78f
+private const val LightFrostTintAlpha = 0.84f
 
 /** The hairline is 2 real pixels on every screen, not 2dp: any thicker and it reads as a border. */
 private const val ChromeOutlineWidthPx = 2f
-private val ChromeOutlineColor = Color.White.copy(alpha = 0.05f)
 private val ChromeOutlineStroke = Stroke(ChromeOutlineWidthPx)
 
 /** Lifts the chrome off a light page without looking like a dark halo on a black one. */
 val ChromeShadow = Shadow(radius = 6.3.dp, color = Color.Black.copy(alpha = 0.12f), spread = 2.dp)
 
 /** The lit tab's pill in the nav bar, and the round press behind the mini player's buttons. */
-val ChromeHighlightColor = Color.White.copy(alpha = 0.1f)
+val ChromeHighlightColor: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = PlayderTheme.colors.chromeHighlight
 
 /**
  * A faint grain over the glass. A dark blur only has a few shades to work with, so without it the
@@ -75,9 +80,11 @@ fun FrostedChromeGlass(
     accentWash: (() -> Color)?,
     modifier: Modifier = Modifier,
 ) {
-    val color = if (pureBlack) Color.Black else GlassChromeColor
-    // the grain only matters on the finer, high quality glass
-    val grain = LocalBlurQuality.current == com.playder.constants.BlurQuality.HIGH
+    val isDark = PlayderTheme.isDark
+    val color = if (isDark && pureBlack) Color.Black else PlayderTheme.colors.chromeBg
+    val tintAlpha = if (isDark) FrostTintAlpha else LightFrostTintAlpha
+    // the grain only matters on the finer, high quality dark glass
+    val grain = isDark && LocalBlurQuality.current == com.playder.constants.BlurQuality.HIGH
     Box(
         modifier = modifier.drawWithContent {
             drawContent()
@@ -87,7 +94,7 @@ fun FrostedChromeGlass(
         GlassPillBackground(
             state = state,
             blurRadius = { GlassChromeBlurRadius },
-            tint = color.copy(alpha = FrostTintAlpha),
+            tint = color.copy(alpha = tintAlpha),
             foundationColor = color,
             accentWash = accentWash,
             // Only reaches the margin's outer edge now, too far out to show.
@@ -106,11 +113,12 @@ fun DrawScope.drawChromeOutline(
     topLeft: Offset,
     size: Size,
     cornerRadius: Float,
+    color: Color,
     alpha: Float = 1f,
 ) {
     val half = ChromeOutlineWidthPx / 2f
     drawRoundRect(
-        color = ChromeOutlineColor,
+        color = color,
         topLeft = Offset(topLeft.x + half, topLeft.y + half),
         size = Size(size.width - ChromeOutlineWidthPx, size.height - ChromeOutlineWidthPx),
         cornerRadius = CornerRadius((cornerRadius - half).coerceAtLeast(0f)),

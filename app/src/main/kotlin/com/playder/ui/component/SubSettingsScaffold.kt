@@ -62,6 +62,7 @@ import coil3.compose.rememberAsyncImagePainter
 import com.playder.LocalPlayerAwareWindowInsets
 import com.playder.R
 import com.playder.ui.screens.search.rememberScrollCollapseProgress
+import com.playder.ui.theme.PlayderTheme
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -98,8 +99,9 @@ fun SubSettingsScaffold(
 ) {
     val scrollState = rememberScrollState()
     val glassState = remember { GlassState() }
+    val colors = PlayderTheme.colors
 
-    val headerFoundationColor = Color.Black
+    val headerFoundationColor = colors.page
 
     // Latch-and-settle collapse, same as Library/Search: once the threshold is crossed the morph
     // always finishes smoothly, even after the user's finger lifts mid-scroll.
@@ -130,7 +132,7 @@ fun SubSettingsScaffold(
         if (collapseProgress < 0.5f) searchOverlayVisible = false
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().background(colors.page)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -174,9 +176,9 @@ fun SubSettingsScaffold(
                     .matchParentSize()
                     .drawWithCache {
                         val gradient = Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.90f),
-                            0.20f to Color.Black.copy(alpha = 0.50f),
-                            0.45f to Color.Black.copy(alpha = 0.18f),
+                            0f to headerFoundationColor.copy(alpha = 0.90f),
+                            0.20f to headerFoundationColor.copy(alpha = 0.50f),
+                            0.45f to headerFoundationColor.copy(alpha = 0.18f),
                             0.75f to Color.Transparent,
                         )
                         onDrawBehind { drawRect(brush = gradient) }
@@ -196,14 +198,14 @@ fun SubSettingsScaffold(
                     .padding(top = HeaderTopPadding)
                     .size(BackButtonSize)
                     .clip(CircleShape)
-                    .background(Color(0xFF2C2C2E))
+                    .background(colors.surfaceControl)
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_back_ios),
                     contentDescription = stringResource(R.string.cd_back),
-                    tint = Color.White,
+                    tint = colors.textPrimary,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -214,7 +216,7 @@ fun SubSettingsScaffold(
                     text = backLabel,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = colors.textPrimary,
                     maxLines = 1,
                     modifier = Modifier
                         .padding(top = HeaderTopPadding, start = BackButtonSize + 10.dp)
@@ -228,6 +230,7 @@ fun SubSettingsScaffold(
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineLarge,
+                color = colors.textPrimary,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -277,7 +280,7 @@ fun SubSettingsScaffold(
                     .offset(x = pillX, y = pillY)
                     .size(width = pillWidth, height = pillHeight)
                     .clip(RoundedCornerShape(lerpDp(26.dp, BackButtonSize / 2, p)))
-                    .background(Color(0xFF2C2C2E))
+                    .background(colors.surfaceControl)
             ) {
                 Box(
                     modifier = Modifier
@@ -304,7 +307,7 @@ fun SubSettingsScaffold(
                             rememberAsyncImagePainter(model = R.raw.search)
                         },
                         contentDescription = if (searchOverlayVisible) "Hide search" else "Search",
-                        tint = Color.White,
+                        tint = colors.textPrimary,
                         modifier = Modifier.size(if (searchOverlayVisible) 18.dp else 16.dp)
                     )
                 }
@@ -337,12 +340,13 @@ fun SubSettingsSearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = PlayderTheme.colors
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
-            .background(Color(0xFF1C1C1E))
+            .background(colors.surface)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -357,10 +361,10 @@ fun SubSettingsSearchBar(
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontFamily = com.playder.ui.theme.InterFontFamily,
                     fontSize = 16.sp,
-                    color = Color.White,
+                    color = colors.textPrimary,
                     fontWeight = FontWeight.Normal
                 ),
-                cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.textPrimary),
                 modifier = Modifier.weight(1f),
                 decorationBox = { innerTextField ->
                     if (query.isEmpty()) {
@@ -368,7 +372,7 @@ fun SubSettingsSearchBar(
                             text = stringResource(R.string.search_settings),
                             fontFamily = com.playder.ui.theme.InterFontFamily,
                             fontSize = 16.sp,
-                            color = Color.White.copy(alpha = 0.5f)
+                            color = colors.textTertiary
                         )
                     }
                     innerTextField()
@@ -380,7 +384,7 @@ fun SubSettingsSearchBar(
                 Icon(
                     painter = painterResource(R.drawable.close),
                     contentDescription = stringResource(R.string.clear),
-                    tint = Color.White.copy(alpha = 0.7f),
+                    tint = colors.textSecondary,
                     modifier = Modifier
                         .size(20.dp)
                         .clip(CircleShape)

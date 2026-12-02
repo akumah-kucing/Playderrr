@@ -78,7 +78,7 @@ import androidx.navigation.navArgument
 import com.playder.R
 import com.playder.LocalDatabase
 import com.playder.constants.DarkModeKey
-import com.playder.ui.theme.ForceDarkTheme
+import com.playder.ui.theme.PlayderTheme
 import com.playder.constants.PlaylistSortType
 import com.playder.constants.PureBlackKey
 import com.playder.db.entities.ArtistEntity
@@ -240,7 +240,7 @@ fun NavGraphBuilder.navigationBuilder(
 
     coverSourceComposable(Screens.Search.route) {
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
-        val useDarkTheme = ForceDarkTheme
+        val useDarkTheme = PlayderTheme.isDark
         val pureBlack = remember(pureBlackEnabled, useDarkTheme) {
             pureBlackEnabled && useDarkTheme
         }
@@ -257,7 +257,7 @@ fun NavGraphBuilder.navigationBuilder(
         popEnterTransition = { libraryReturnFrom(initialState.destination.route) },
     ) {
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
-        val useDarkTheme = ForceDarkTheme
+        val useDarkTheme = PlayderTheme.isDark
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
             com.playder.ui.screens.library.LibraryHomeScreen(
                 navController = navController,
@@ -739,7 +739,7 @@ fun NavGraphBuilder.navigationBuilder(
         ),
     ) {
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
-        val useDarkTheme = ForceDarkTheme
+        val useDarkTheme = PlayderTheme.isDark
         GenreScreen(
             navController = navController,
             pureBlack = remember(pureBlackEnabled, useDarkTheme) {

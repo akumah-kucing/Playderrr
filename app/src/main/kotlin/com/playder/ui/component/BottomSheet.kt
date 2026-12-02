@@ -342,6 +342,7 @@ fun BottomSheet(
                 // hairline. It stays the pill's size: the opening sheet grows over it.
                 PillShadow(state, pillPress)
 
+                val chromeOutlineColor = com.playder.ui.theme.PlayderTheme.colors.chromeOutline
                 Box(
                     modifier = Modifier
                         .align(androidx.compose.ui.Alignment.BottomCenter)
@@ -372,6 +373,7 @@ fun BottomSheet(
                                         androidx.compose.ui.unit.lerp(PillHeight, state.expandedBound, p).toPx(),
                                     ),
                                     cornerRadius = androidx.compose.ui.unit.lerp(PillCornerRadius, 0.dp, p).toPx(),
+                                    color = chromeOutlineColor,
                                     alpha = edge,
                                 )
                             }

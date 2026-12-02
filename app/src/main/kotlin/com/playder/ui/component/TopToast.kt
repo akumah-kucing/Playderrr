@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.playder.R
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import com.playder.ui.utils.stableSystemBars
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,17 +117,14 @@ object TopToaster {
     }
 }
 
-private val ToastCard = Color(0xFF1E1E1E)
-private val ToastSquare = Color(0xFFD9D9D9)
 private val ToastError = Color(0xFFEE5A52)
 private val ToastEase = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-private val ToastTitle = TextStyle(
+private val ToastTitleBase = TextStyle(
     fontFamily = InterFontFamily,
     fontWeight = FontWeight.Bold,
     fontSize = 17.sp,
     letterSpacing = (-0.6).sp,
-    color = Color.White,
 )
 
 /** Draws the current toast over everything in its parent; touches elsewhere pass straight through. */
@@ -164,6 +162,7 @@ fun TopToastHost(modifier: Modifier = Modifier) {
 @Composable
 private fun ToastPill(toast: TopToast) {
     val scope = rememberCoroutineScope()
+    val colors = PlayderTheme.colors
     val lift = remember(toast.id) { Animatable(0f) }
     var held by remember(toast.id) { mutableStateOf(false) }
     LaunchedEffect(toast.id, held) {
@@ -178,7 +177,7 @@ private fun ToastPill(toast: TopToast) {
             .graphicsLayer { translationY = lift.value }
             .shadow(14.dp, RoundedCornerShape(30.dp), clip = false, ambientColor = Color.Black, spotColor = Color.Black)
             .clip(RoundedCornerShape(30.dp))
-            .background(ToastCard)
+            .background(colors.toastCard)
             .pointerInput(toast.id) {
                 // dragging up closes it; it follows the finger only that way
                 detectVerticalDragGestures(
@@ -207,7 +206,7 @@ private fun ToastPill(toast: TopToast) {
         } else {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(ToastSquare),
+                modifier = Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(colors.toastSquare),
             ) {
                 if (toast.thumbnail != null) {
                     AsyncImage(
@@ -224,7 +223,7 @@ private fun ToastPill(toast: TopToast) {
         Spacer(Modifier.width(14.dp))
         Text(
             text = toast.text,
-            style = ToastTitle,
+            style = ToastTitleBase.copy(color = colors.textPrimary),
             // three for the longest ones ("No FLAC decoder available on this phone · playing in...")
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
@@ -245,18 +244,18 @@ private fun ToastPill(toast: TopToast) {
                     }
                     .padding(horizontal = 4.dp, vertical = 8.dp),
             ) {
-                Icon(painterResource(R.drawable.undo), null, tint = Color(0xFFE6E6E6), modifier = Modifier.size(18.dp))
+                Icon(painterResource(R.drawable.undo), null, tint = colors.textPrimary.copy(alpha = 0.9f), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
                     toast.actionLabel,
-                    style = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = Color(0xFFE6E6E6)),
+                    style = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = colors.textPrimary.copy(alpha = 0.9f)),
                     maxLines = 1,
                 )
             }
         } else if (!toast.isError) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.padding(start = 12.dp).size(26.dp).clip(CircleShape).background(ToastSquare),
+                modifier = Modifier.padding(start = 12.dp).size(26.dp).clip(CircleShape).background(colors.toastSquare),
             ) {
                 Icon(painterResource(R.drawable.check), null, tint = Color(0xFF232323), modifier = Modifier.size(16.dp))
             }

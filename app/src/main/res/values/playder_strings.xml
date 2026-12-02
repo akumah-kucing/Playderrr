@@ -1817,4 +1817,10 @@
     <string name="artist_in_library_format_ui">%1$s in your library</string>
     <string name="artist_copy_link_ui">Copy link</string>
     <string name="artist_link_label_ui">Artist link</string>
+    <string name="loc_theme_mode">Theme</string>
+    <string name="loc_theme_mode_desc">Choose between dark, light, or your device theme</string>
+    <string name="loc_theme_dark">Dark</string>
+    <string name="loc_theme_light">Light</string>
+    <string name="loc_theme_device">Device</string>
+    <string name="loc_pure_black_desc">Use pure #000000 black surfaces in dark mode</string>
 </resources>

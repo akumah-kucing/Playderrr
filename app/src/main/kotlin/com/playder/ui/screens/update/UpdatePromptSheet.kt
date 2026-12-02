@@ -50,9 +50,8 @@ import com.playder.core.updater.formatBytes
 import com.playder.core.updater.installApk
 import com.playder.ui.player.menu.MenuRowSurface
 import com.playder.ui.player.menu.MenuSheetSurface
+import com.playder.ui.theme.PlayderTheme
 import kotlinx.coroutines.launch
-
-private val CardSurface = MenuRowSurface
 
 @Composable
 fun UpdatePromptSheet(
@@ -86,6 +85,7 @@ fun UpdatePromptSheet(
         }
     }
 
+    val colors = PlayderTheme.colors
     MenuSheetSurface(
         onDismiss = onDismiss,
         modifier = modifier,
@@ -109,12 +109,12 @@ fun UpdatePromptSheet(
                 modifier = Modifier
                     .size(96.dp)
                     .clip(CircleShape)
-                    .background(CardSurface)
+                    .background(MenuRowSurface)
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_playder_mark),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = colors.textPrimary,
                     modifier = Modifier.size(52.dp),
                 )
             }
@@ -124,7 +124,7 @@ fun UpdatePromptSheet(
             Text(
                 text = if (userName.isBlank()) stringResource(R.string.loc_update_prompt_available)
                 else stringResource(R.string.loc_update_prompt_available_name, userName),
-                color = Color.White,
+                color = colors.textPrimary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
@@ -137,12 +137,12 @@ fun UpdatePromptSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .background(CardSurface)
+                    .background(MenuRowSurface)
                     .padding(16.dp)
             ) {
                 Text(
                     text = stringResource(R.string.loc_update_whats_changed, release.version),
-                    color = Color.White,
+                    color = colors.textPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -154,7 +154,7 @@ fun UpdatePromptSheet(
 
             Text(
                 text = stringResource(R.string.loc_update_to_be_installed),
-                color = Color(0xFF8A8A8A),
+                color = colors.textSecondary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -165,7 +165,7 @@ fun UpdatePromptSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .background(CardSurface)
+                    .background(MenuRowSurface)
                     .padding(14.dp)
             ) {
 
@@ -178,7 +178,7 @@ fun UpdatePromptSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = release.apkName ?: "playder.apk",
-                        color = Color.White,
+                        color = colors.textPrimary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -186,7 +186,7 @@ fun UpdatePromptSheet(
                     )
                     Text(
                         text = "${BuildConfig.APPLICATION_ID} · ${formatBytes(release.apkSizeBytes)}",
-                        color = Color(0xFF9A9A9A),
+                        color = colors.textSecondary,
                         fontSize = 11.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -266,6 +266,7 @@ private fun PromptButton(
     dimmed: Boolean = false,
     progress: Float = 0f,
 ) {
+    val colors = PlayderTheme.colors
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -273,7 +274,7 @@ private fun PromptButton(
             .height(56.dp)
 
             .clip(RoundedCornerShape(50))
-            .background(CardSurface)
+            .background(MenuRowSurface)
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -288,12 +289,12 @@ private fun PromptButton(
                     .align(Alignment.CenterStart)
                     .fillMaxHeight()
                     .fillMaxWidth(fraction = progress)
-                    .background(Color(0xFF444444))
+                    .background(colors.surfaceRaised)
             )
         }
         Text(
             text = label,
-            color = Color.White.copy(alpha = if (dimmed) 0.5f else 1f),
+            color = colors.textPrimary.copy(alpha = if (dimmed) 0.5f else 1f),
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
         )

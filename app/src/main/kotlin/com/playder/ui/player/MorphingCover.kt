@@ -1076,17 +1076,6 @@ fun MorphingCover(
     }
 }
 
-/**
- * The round highlight behind a pressed mini player button: the nav bar's highlight colour, 4dp
- * past the 36dp button, so the skip button's sits 8dp in from the pill's end like the cover does.
- */
-private val MiniButtonHighlight = RoundedHighlight(
-    cornerRadius = 22.dp,
-    spillX = 4.dp,
-    spillY = 4.dp,
-    color = ChromeHighlightColor,
-)
-
 /** Play turning into pause (and back) pops the new icon in from small as the old one shrinks away. */
 private val MiniIconSwap = (fadeIn(tween(160)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.6f)) togetherWith
     (fadeOut(tween(120)) + scaleOut(tween(160), targetScale = 0.6f))
@@ -1101,13 +1090,22 @@ private fun MiniPlayerButton(
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val highlightColor = ChromeHighlightColor
+    val buttonHighlight = remember(highlightColor) {
+        RoundedHighlight(
+            cornerRadius = 22.dp,
+            spillX = 4.dp,
+            spillY = 4.dp,
+            color = highlightColor,
+        )
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .pressBounce(interactionSource)
             .clickable(
                 interactionSource = interactionSource,
-                indication = MiniButtonHighlight,
+                indication = buttonHighlight,
                 onClick = onClick,
             ),
         contentAlignment = Alignment.Center,

@@ -55,6 +55,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.size
 import com.playder.LocalGlassState
+import com.playder.ui.theme.PlayderTheme
 
 @Immutable
 private data class NavItemState(
@@ -293,6 +294,7 @@ fun AppNavigationBar(
 ) {
     val glassState = LocalGlassState.current ?: remember { GlassState() }
     val accentWash = rememberChromeAccentWash()
+    val outlineColor = PlayderTheme.colors.chromeOutline
     val selectedIndex = navigationItems.indexOfFirst { it.route == selectedTabRoute }
 
     Box(modifier = modifier) {
@@ -308,7 +310,7 @@ fun AppNavigationBar(
                 .clip(NavBarShape)
                 .drawWithContent {
                     drawContent()
-                    drawChromeOutline(Offset.Zero, size, cornerRadius = size.height / 2f)
+                    drawChromeOutline(Offset.Zero, size, cornerRadius = size.height / 2f, color = outlineColor)
                 }
         ) {
             FrostedChromeGlass(
@@ -369,6 +371,7 @@ private fun Modifier.navHighlight(selectedIndex: Int, tabCount: Int): Modifier {
         end.animateTo(target, if (movingRight) NavHighlightLead else NavHighlightTrail)
     }
 
+    val highlightColor = ChromeHighlightColor
     return drawBehind {
         val alpha = shown.value
         if (alpha <= 0f || tabCount == 0) return@drawBehind
@@ -379,7 +382,7 @@ private fun Modifier.navHighlight(selectedIndex: Int, tabCount: Int): Modifier {
         val right = (end.value + 1f) * slot - halfGap
         val height = size.height - inset * 2f
         drawRoundRect(
-            color = ChromeHighlightColor,
+            color = highlightColor,
             topLeft = Offset(left, inset),
             size = Size(right - left, height),
             cornerRadius = CornerRadius(height / 2f),
@@ -462,11 +465,12 @@ private fun TabIcons(
     iconSize: androidx.compose.ui.unit.Dp,
     lit: () -> Float,
 ) {
+    val iconTint = PlayderTheme.colors.chromeContent
     Box(contentAlignment = Alignment.Center) {
         Icon(
             painter = unlitIcon,
             contentDescription = stringResource(screen.titleId),
-            tint = Color.White,
+            tint = iconTint,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {
@@ -477,7 +481,7 @@ private fun TabIcons(
         Icon(
             painter = litIcon,
             contentDescription = null,
-            tint = Color.White,
+            tint = iconTint,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {

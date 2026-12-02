@@ -39,6 +39,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -77,6 +78,7 @@ import com.playder.R
 import com.playder.ui.component.BlurDirection
 import com.playder.ui.component.GlassState
 import com.playder.ui.component.ProgressiveGlassBackground
+import com.playder.ui.theme.PlayderTheme
 import com.playder.ui.utils.resize
 import com.playder.ui.component.containerTransformSource
 
@@ -91,16 +93,18 @@ val SearchTitleBlockHeight = 62.dp
 val SearchTopClearance = 18.dp
 
 object SearchColors {
-    val Field = Color(0xFF141416)
-    val FieldFocused = Color(0xFF1E1E21)
-    val Tile = Color(0xFF121214)
-    val TileHigh = Color(0xFF1C1C1F)
-    val Divider = Color(0xFF232326)
-    val Primary = Color.White
-    val Secondary = Color(0xFF9A9AA0)
-    val Placeholder = Color(0xFF77777D)
+    val Field: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.surface
+    val FieldFocused: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.surfaceRaised
+    val Tile: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.surfaceSubtle
+    val TileHigh: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.surfaceRaised
+    val Divider: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.divider
+    val Primary: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textPrimary
+    val Secondary: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textSecondary
+    val Placeholder: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textTertiary
 
-    fun page(pureBlack: Boolean): Color = Color.Black
+    @Composable
+    @ReadOnlyComposable
+    fun page(pureBlack: Boolean): Color = PlayderTheme.colors.page
 }
 
 val SearchCollapseEasing = CubicBezierEasing(0.57f, 0.53f, 0f, 1f)
@@ -573,11 +577,12 @@ fun MoodTile(
 
     var titleWraps by remember(title) { mutableStateOf(false) }
 
-    val tileBrush = remember(tint) {
+    val tileBase = SearchColors.Tile
+    val tileBrush = remember(tint, tileBase) {
         Brush.linearGradient(
             colors = listOf(
-                blendOver(tint.copy(alpha = 0.55f), SearchColors.Tile),
-                blendOver(tint.copy(alpha = 0.16f), SearchColors.Tile),
+                blendOver(tint.copy(alpha = 0.55f), tileBase),
+                blendOver(tint.copy(alpha = 0.16f), tileBase),
             )
         )
     }
@@ -725,7 +730,7 @@ fun SearchCategoryRow(
                 modifier = Modifier
                     .height(34.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(if (selected) Color.White else SearchColors.Tile)
+                    .background(if (selected) PlayderTheme.colors.actionContainer else SearchColors.Tile)
                     .clickable { onSelect(index) }
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
@@ -736,7 +741,7 @@ fun SearchCategoryRow(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                     ),
-                    color = if (selected) Color.Black else SearchColors.Primary,
+                    color = if (selected) PlayderTheme.colors.actionContent else SearchColors.Primary,
                     maxLines = 1,
                 )
             }
@@ -895,15 +900,16 @@ fun SearchLoadingDots(modifier: Modifier = Modifier) {
                         scaleY = s
                     }
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(PlayderTheme.colors.textPrimary)
             )
         }
     }
 }
 
+@Composable
 fun Modifier.searchCardBorder(radius: Dp = 16.dp): Modifier = this.border(
     width = androidx.compose.ui.unit.Dp.Hairline,
-    color = Color.White.copy(alpha = 0.05f),
+    color = PlayderTheme.colors.textPrimary.copy(alpha = 0.06f),
     shape = RoundedCornerShape(radius),
 )
 

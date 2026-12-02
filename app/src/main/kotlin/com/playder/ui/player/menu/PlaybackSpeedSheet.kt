@@ -39,11 +39,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
 import com.playder.LocalPlayerConnection
 import com.playder.di.AudioLabEntryPoint
+import com.playder.ui.theme.PlayderTheme
 import dagger.hilt.android.EntryPointAccessors
 import kotlin.math.abs
 import kotlin.math.log2
-
-private val CardSurface = MenuRowSurface
 
 @Composable
 fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
@@ -67,6 +66,7 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
         }
     }
 
+    val colors = PlayderTheme.colors
     MenuSheetSurface(onDismiss = onDismiss, halfDetent = 0.46f, fullDetent = 0.46f) { _ ->
         Column(
             modifier = Modifier
@@ -76,7 +76,7 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
             Spacer(modifier = Modifier.height(22.dp))
             Text(
                 text = "Playback speed and tempo",
-                color = Color.White,
+                color = colors.textPrimary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -101,7 +101,7 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(CardSurface)
+                    .background(MenuRowSurface)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -115,7 +115,7 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
             ) {
                 Text(
                     text = "RESET TO NORMAL",
-                    color = Color.White,
+                    color = colors.textPrimary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -127,24 +127,25 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
 
 @Composable
 private fun ValueSlider(label: String, value: Float, onValueChange: (Float) -> Unit) {
+    val colors = PlayderTheme.colors
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(CardSurface)
+            .background(MenuRowSurface)
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = label,
-                color = Color.White,
+                color = colors.textPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = String.format("%.2f×", value),
-                color = Color(0xFFB3B3B3),
+                color = colors.textSecondary,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
             )

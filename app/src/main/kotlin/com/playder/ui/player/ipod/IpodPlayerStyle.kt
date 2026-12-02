@@ -51,7 +51,7 @@ import com.playder.ui.player.findActivity
 import com.playder.ui.player.styles.LocalStyleInteractive
 import com.playder.ui.player.styles.rememberStyleShowing
 import com.playder.ui.player.styles.whileStyleInteractive
-import com.playder.ui.theme.ForceDarkTheme
+import com.playder.ui.theme.LocalIsDarkTheme
 import com.playder.ui.theme.InterFontFamily
 import com.playder.ui.utils.stableSystemBars
 import com.playder.viewmodels.IpodLibraryViewModel
@@ -254,15 +254,16 @@ private fun Chevron(geometry: IpodGeometry, sheet: BottomSheetState?, preview: B
 private fun DarkStatusIcons() {
     val view = LocalView.current
     val sheet = LocalPlayerBottomSheetState.current
-    LaunchedEffect(view, sheet) {
+    val isDarkTheme = LocalIsDarkTheme.current
+    LaunchedEffect(view, sheet, isDarkTheme) {
         val window = view.context.findActivity()?.window ?: return@LaunchedEffect
         val controller = WindowCompat.getInsetsController(window, view)
         try {
             snapshotFlow { sheet == null || sheet.progress > 0.5f }
                 .distinctUntilChanged()
-                .collect { light -> controller.isAppearanceLightStatusBars = light || !ForceDarkTheme }
+                .collect { light -> controller.isAppearanceLightStatusBars = light || !isDarkTheme }
         } finally {
-            controller.isAppearanceLightStatusBars = !ForceDarkTheme
+            controller.isAppearanceLightStatusBars = !isDarkTheme
         }
     }
 }

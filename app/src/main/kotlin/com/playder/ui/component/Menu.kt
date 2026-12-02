@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.playder.ui.player.menu.MenuRowSurface
+import com.playder.ui.theme.PlayderTheme
 
 @Composable
 fun Material3MenuGroup(
@@ -83,6 +84,7 @@ internal fun MenuItemRow(
     title: @Composable () -> Unit,
 ) {
     val contentAlpha = if (enabled) 1f else 0.35f
+    val contentColor = PlayderTheme.colors.textPrimary.copy(alpha = contentAlpha)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -100,15 +102,15 @@ internal fun MenuItemRow(
             .padding(horizontal = 14.dp, vertical = 14.dp),
     ) {
         if (icon != null) {
-            // Menus pass a bare Icon with no tint, which picks up LocalContentColor, so white here
-            // makes every menu's icons white without each one asking. A menu that sets its own tint
-            // (the red heart) still wins, which is intended.
+            // Menus pass a bare Icon with no tint, which picks up LocalContentColor, so tinting here
+            // makes every menu's icons follow the theme without each one asking. A menu that sets
+            // its own tint (the red heart) still wins, which is intended.
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(SheetIconSize),
             ) {
                 CompositionLocalProvider(
-                    LocalContentColor provides Color.White.copy(alpha = contentAlpha),
+                    LocalContentColor provides contentColor,
                 ) {
                     icon()
                 }
@@ -121,7 +123,7 @@ internal fun MenuItemRow(
                 MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White.copy(alpha = contentAlpha),
+                    color = contentColor,
                 )
             ) {
                 title()

@@ -54,8 +54,8 @@ import com.playder.LocalPlayerConnection
 import com.playder.R
 import com.playder.ui.component.SheetIcon
 import com.playder.ui.component.AppSwitch
+import com.playder.ui.theme.PlayderTheme
 
-private val CardSurface = MenuRowSurface
 private val SheetEasing = MenuEasing
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -74,6 +74,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
 
     var endAfterSong by remember { mutableStateOf(sleepTimer.pauseWhenSongEnd) }
 
+    val colors = PlayderTheme.colors
     MenuSheetSurface(onDismiss = onDismiss, halfDetent = 0.62f, fullDetent = 0.86f) { _ ->
         val closeSheet = LocalMenuSheetClose.current
         Column(
@@ -86,7 +87,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
         ) {
             Text(
                 text = androidx.compose.ui.res.stringResource(com.playder.R.string.sleep_timer),
-                color = Color.White,
+                color = colors.textPrimary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -107,7 +108,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                 ) {
                     Text(
                         text = compactDuration(timeState.hour, timeState.minute),
-                        color = Color.White,
+                        color = colors.textPrimary,
                         fontSize = 34.sp,
                         fontWeight = FontWeight.Bold,
                         textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
@@ -116,7 +117,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                     Icon(
                         painter = painterResource(R.drawable.arrow_forward),
                         contentDescription = "Edit duration",
-                        tint = Color.White.copy(alpha = 0.8f),
+                        tint = colors.textPrimary.copy(alpha = 0.8f),
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -125,17 +126,17 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(CardSurface)
+                        .background(MenuRowSurface)
                         .padding(vertical = 18.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     androidx.compose.material3.TimeInput(
                         state = timeState,
                         colors = androidx.compose.material3.TimePickerDefaults.colors(
-                            timeSelectorSelectedContainerColor = Color.White.copy(alpha = 0.12f),
-                            timeSelectorUnselectedContainerColor = Color.White.copy(alpha = 0.06f),
-                            timeSelectorSelectedContentColor = Color.White,
-                            timeSelectorUnselectedContentColor = Color.White.copy(alpha = 0.7f),
+                            timeSelectorSelectedContainerColor = colors.textPrimary.copy(alpha = 0.12f),
+                            timeSelectorUnselectedContainerColor = colors.textPrimary.copy(alpha = 0.06f),
+                            timeSelectorSelectedContentColor = colors.textPrimary,
+                            timeSelectorUnselectedContentColor = colors.textPrimary.copy(alpha = 0.7f),
                         ),
                     )
                 }
@@ -153,7 +154,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
             }
 
             Spacer(modifier = Modifier.height(18.dp))
-            Text(text = "or", color = Color(0xFF8A8A8A), fontSize = 13.sp)
+            Text(text = "or", color = colors.textSecondary, fontSize = 13.sp)
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(
@@ -161,14 +162,14 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .background(CardSurface)
+                    .background(MenuRowSurface)
                     .padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
                 SheetIcon(R.drawable.music_note)
                 Spacer(modifier = Modifier.width(14.dp))
                 Text(
                     text = "end after this music ends",
-                    color = Color.White,
+                    color = colors.textPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
@@ -183,7 +184,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
             }
 
             Spacer(modifier = Modifier.height(18.dp))
-            Text(text = "or", color = Color(0xFF8A8A8A), fontSize = 13.sp)
+            Text(text = "or", color = colors.textSecondary, fontSize = 13.sp)
             Spacer(modifier = Modifier.height(10.dp))
 
             SheetButton(
@@ -201,12 +202,13 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
 
 @Composable
 private fun SheetButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val colors = PlayderTheme.colors
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(CardSurface)
+            .background(MenuRowSurface)
             .clickable(
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
@@ -217,7 +219,7 @@ private fun SheetButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = label,
-            color = Color.White.copy(alpha = if (enabled) 1f else 0.35f),
+            color = colors.textPrimary.copy(alpha = if (enabled) 1f else 0.35f),
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,

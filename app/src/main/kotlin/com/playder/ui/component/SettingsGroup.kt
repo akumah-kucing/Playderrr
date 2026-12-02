@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.playder.ui.theme.PlayderTheme
 
 enum class SettingsGroupStyle {
 
@@ -173,8 +174,8 @@ private fun ClusterRows(cluster: ItemCluster) {
         label = "pillInset"
     )
 
-    // Expanded sub-menu background slightly brighter than accent surface
-    val pillColor = Color(0xFF282830).copy(alpha = pillAlpha)
+    // Expanded sub-menu background slightly shifted from card surface
+    val pillColor = PlayderTheme.colors.surfaceElevated.copy(alpha = pillAlpha)
 
     Box(
         modifier = Modifier
@@ -249,7 +250,7 @@ private fun SettingsItemRow(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(Color(0xFFE5E5EA)),
+                    .background(if (PlayderTheme.isDark) Color(0xFFE5E5EA) else Color.White),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.showBadge) {
@@ -314,18 +315,17 @@ private fun SettingsItemRow(
                 MaterialTheme.typography.titleMedium
             }
             val titleColor = when {
-                !item.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                style == SettingsGroupStyle.Grouped -> MaterialTheme.colorScheme.onSurfaceVariant
-                else -> MaterialTheme.colorScheme.onSurface
+                !item.enabled -> PlayderTheme.colors.textPrimary.copy(alpha = 0.38f)
+                else -> PlayderTheme.colors.textPrimary
             }
             ProvideTextStyle(titleBaseStyle.copy(color = titleColor)) {
                 item.title()
             }
 
             val descColor = if (!item.enabled) {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                PlayderTheme.colors.textPrimary.copy(alpha = 0.38f)
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                PlayderTheme.colors.textSecondary
             }
 
             if (item.descriptionText != null) {

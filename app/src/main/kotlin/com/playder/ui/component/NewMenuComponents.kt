@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.playder.ui.theme.PlayderTheme
 
 /**
  * The actions at the top of a menu. The first two are the ones people use every time they open
@@ -80,14 +81,15 @@ private fun rememberTapTrigger(action: NewAction): () -> Unit {
     return { tapped = true }
 }
 
-/** The actions bring icons tinted for the old grey buttons; this draws them white whatever they ask for. */
+/** The actions bring icons tinted for the old grey buttons; this draws them in the theme ink whatever they ask for. */
 @Composable
 private fun WhiteIcon(size: Dp, icon: @Composable () -> Unit) {
+    val tint = PlayderTheme.colors.textPrimary
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(size)
-            .graphicsLayer { colorFilter = ColorFilter.tint(Color.White, BlendMode.SrcIn) },
+            .graphicsLayer { colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn) },
     ) {
         icon()
     }

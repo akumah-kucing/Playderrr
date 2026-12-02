@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableFloatStateOf
@@ -59,12 +60,20 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.playder.ui.theme.PlayderTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-val MenuSurface = Color(0xFF0B0B0C)
-val MenuRowSurface = Color(0xFF161619)
+val MenuSurface: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = PlayderTheme.colors.sheetSurface
+
+val MenuRowSurface: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = PlayderTheme.colors.sheetRow
 
 internal val MenuEasing = CubicBezierEasing(0.57f, 0.53f, 0f, 1f)
 
@@ -416,6 +425,9 @@ fun MenuSheetSurface(
 
         val sheetShape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
 
+        val sheetSurfaceColor = MenuSurface
+        val sheetRowColor = MenuRowSurface
+        val handleColor = PlayderTheme.colors.textPrimary.copy(alpha = 0.4f)
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -469,7 +481,7 @@ fun MenuSheetSurface(
                         val index = entries.indexOf(entry)
                         if (index >= 0) recede = entries.depthAbove(index).coerceAtMost(1f)
                     }
-                    drawRect(lerp(MenuSurface, MenuRowSurface, recede))
+                    drawRect(lerp(sheetSurfaceColor, sheetRowColor, recede))
                 }
         ) {
             val dragHandle = Modifier.draggable(
@@ -501,7 +513,7 @@ fun MenuSheetSurface(
                         .width(64.dp)
                         .height(4.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.5f))
+                        .background(handleColor)
                 )
             }
 
