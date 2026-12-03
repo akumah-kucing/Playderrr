@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -74,19 +75,20 @@ import com.playder.ui.component.DefaultPlayerSeekBarSlider
 import com.playder.ui.component.LocalNavAnimatedContentScope
 import com.playder.ui.component.damageBoundary
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import kotlinx.coroutines.flow.first
 
 object LabColors {
-    val Card = Color(0xFF1C1C1E)
-    val Stage = Color(0xFF0E0E10)
-    val StageLine = Color(0xFF2E2E32)
-    val Row = Color(0xFF26262A)
-    val RowSelected = Color(0xFF34343A)
-    val Chip = Color(0xFF232327)
-    val Primary = Color.White
-    val Secondary = Color(0xFF9A9AA0)
-    val Faint = Color(0xFF5C5C63)
-    val Ink = Color(0xFF8A8A92)
+    val Card: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.surface
+    val Stage: Color @Composable @ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFF0E0E10) else PlayderTheme.colors.surfaceSubtle
+    val StageLine: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.divider
+    val Row: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.surfaceRaised
+    val RowSelected: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.surfaceElevated
+    val Chip: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.surfaceRaised
+    val Primary: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textPrimary
+    val Secondary: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textSecondary
+    val Faint: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textTertiary
+    val Ink: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textTertiary
 
     /** the equalizer's node colours, soft enough to sit on playder's greys and apart enough to tell */
     val Nodes = listOf(
@@ -153,7 +155,11 @@ fun LabToggleRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingDot) {
-            val dot by animateColorAsState(if (checked) Color.White else Color(0xFFD9D9DE), tween(200), label = "dot")
+            val dot by animateColorAsState(
+                if (checked) PlayderTheme.colors.textPrimary else PlayderTheme.colors.divider,
+                tween(200),
+                label = "dot",
+            )
             Box(
                 Modifier
                     .size(20.dp)
@@ -269,6 +275,7 @@ fun LabSectionLabel(text: String, modifier: Modifier = Modifier, actions: @Compo
 
 @Composable
 fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, onClick: () -> Unit) {
+    val activeColor = PlayderTheme.colors.textPrimary
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
@@ -277,17 +284,17 @@ fun LabTextAction(text: String, iconRes: Int? = null, enabled: Boolean = true, o
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (iconRes != null) {
-            Icon(painterResource(iconRes), null, tint = if (enabled) Color.White else LabColors.Faint, modifier = Modifier.size(16.dp))
+            Icon(painterResource(iconRes), null, tint = if (enabled) activeColor else LabColors.Faint, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
         }
         Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-            color = if (enabled) Color.White else LabColors.Faint)
+            color = if (enabled) activeColor else LabColors.Faint)
     }
 }
 
 data class LabChip(val key: String, val label: String, val dot: Color? = null)
 
-/** a scrolling row of pills; the picked one is white */
+/** a scrolling row of pills; the picked one uses the primary action container */
 @Composable
 fun LabChips(
     chips: List<LabChip>,
@@ -297,6 +304,7 @@ fun LabChips(
     onLongPress: ((String) -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    val colors = PlayderTheme.colors
     Row(
         modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -304,8 +312,8 @@ fun LabChips(
     ) {
         chips.forEach { chip ->
             val selected = chip.key == selectedKey
-            val bg by animateColorAsState(if (selected) Color.White else LabColors.Chip, tween(180), label = "chipBg")
-            val fg by animateColorAsState(if (selected) Color.Black else Color.White, tween(180), label = "chipFg")
+            val bg by animateColorAsState(if (selected) colors.actionContainer else LabColors.Chip, tween(180), label = "chipBg")
+            val fg by animateColorAsState(if (selected) colors.actionContent else colors.textPrimary, tween(180), label = "chipFg")
             val interaction = remember { MutableInteractionSource() }
             Row(
                 modifier = Modifier
@@ -358,6 +366,7 @@ fun LabSegmented(
             .border(1.dp, LabColors.StageLine, RoundedCornerShape(height / 2))
             .padding(4.dp),
     ) {
+        val colors = PlayderTheme.colors
         val segment = maxWidth / options.size
         val offset by animateDpAsState(segment * selectedIndex, spring(dampingRatio = 0.82f, stiffness = 520f), label = "segment")
         Box(
@@ -366,11 +375,11 @@ fun LabSegmented(
                 .width(segment)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(height / 2))
-                .background(Color.White)
+                .background(colors.actionContainer)
         )
         Row(Modifier.fillMaxWidth().fillMaxHeight()) {
             options.forEachIndexed { index, label ->
-                val color by animateColorAsState(if (index == selectedIndex) Color.Black else Color.White, tween(160), label = "segText")
+                val color by animateColorAsState(if (index == selectedIndex) colors.actionContent else colors.textPrimary, tween(160), label = "segText")
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -391,7 +400,7 @@ fun LabSegmented(
 @Composable
 fun LabGlyph(iconRes: Int, modifier: Modifier = Modifier, size: Dp = 32.dp) {
     Box(
-        modifier = modifier.size(size).clip(CircleShape).background(Color(0xFFE5E5EA)),
+        modifier = modifier.size(size).clip(CircleShape).background(if (PlayderTheme.isDark) Color(0xFFE5E5EA) else Color.White),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(iconRes), null, tint = Color.Black, modifier = Modifier.size(size * 0.55f))

@@ -76,6 +76,7 @@ import com.playder.ui.screens.audiolab.rememberOnScreen
 import com.playder.ui.screens.audiolab.rememberPicturesHeld
 import com.playder.ui.screens.audiolab.trackOnScreen
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import com.playder.viewmodels.filterTypeLabel
 import com.playder.viewmodels.frequencyLabel
 import com.playder.viewmodels.gainLabel
@@ -163,7 +164,7 @@ fun EqGraphSection(
                         .clickable { onAdd(freeFrequency(nodes), 0.0) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(R.drawable.add), stringResource(R.string.loc_eq_add_band), tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.add), stringResource(R.string.loc_eq_add_band), tint = LabColors.Primary, modifier = Modifier.size(18.dp))
                 }
             }
         },
@@ -228,6 +229,11 @@ private fun EqGraph(
     val selectedPulse by animateFloatAsState(if (dragging >= 0) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 500f), label = "drag")
 
     val labelStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Faint)
+    val faintColor = LabColors.Faint
+    val inkColor = LabColors.Primary
+    val stageColor = LabColors.Stage
+    val gridColor = LabColors.StageLine.copy(alpha = 0.7f)
+    val zeroLineColor = LabColors.Faint.copy(alpha = 0.65f)
     val plotOf: DrawScope.() -> Plot = {
         Plot(left = 30.dp.toPx(), top = 10.dp.toPx(), right = size.width - 10.dp.toPx(), bottom = size.height - 24.dp.toPx())
     }
@@ -291,7 +297,7 @@ private fun EqGraph(
             },
     ) {
         val plot = plotOf()
-        drawGrid(plot, measurer, labelStyle)
+        drawGrid(plot, measurer, labelStyle, gridColor, zeroLineColor)
 
         // the music, faintly, so you can see what you're shaping
         val t = time.value
@@ -299,7 +305,7 @@ private fun EqGraph(
             lastSpectrumTime[0] = t
             analyzer.update()
         }
-        drawSpectrum(plot, analyzer.levels)
+        drawSpectrum(plot, analyzer.levels, inkColor)
 
         clipRect(plot.left, plot.top, plot.right, plot.bottom) {
             val zero = plot.y(0.0)
@@ -320,22 +326,22 @@ private fun EqGraph(
             // the sound you hear: every band summed
             drawPath(
                 curvePath(plot, total),
-                Color.White,
+                inkColor,
                 style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         }
 
         nodes.forEachIndexed { i, n ->
             val center = Offset(plot.x(n.frequency), plot.y(n.nodeGain().coerceIn(-GraphRangeDb, GraphRangeDb)))
-            val color = if (n.enabled) LabColors.node(i) else LabColors.Faint
+            val color = if (n.enabled) LabColors.node(i) else faintColor
             val isSelected = i == selected
             val r = (if (isSelected) 8.5.dp else 6.5.dp).toPx() + if (isSelected) 3.dp.toPx() * selectedPulse else 0f
             if (isSelected) {
                 drawCircle(color.copy(alpha = 0.18f + 0.1f * selectedPulse), r * 2.1f, center)
             }
-            drawCircle(Color.Black, r + 2.dp.toPx(), center)
+            drawCircle(stageColor, r + 2.dp.toPx(), center)
             drawCircle(color, r, center)
-            if (isSelected) drawCircle(Color.White, r + 2.dp.toPx(), center, style = Stroke(1.5.dp.toPx()))
+            if (isSelected) drawCircle(inkColor, r + 2.dp.toPx(), center, style = Stroke(1.5.dp.toPx()))
         }
     }
 }
@@ -372,25 +378,26 @@ internal fun DrawScope.drawGrid(
     plot: Plot,
     measurer: androidx.compose.ui.text.TextMeasurer,
     style: TextStyle,
+    gridColor: Color,
+    zeroLineColor: Color,
     yLabels: List<Pair<Double, String>> = listOf(12.0 to "+12", 6.0 to "+6", 0.0 to "0", -6.0 to "-6", -12.0 to "-12"),
 ) {
-    val line = Color.White.copy(alpha = 0.06f)
     yLabels.forEach { (db, label) ->
         val y = plot.y(db)
-        drawLine(if (db == 0.0) Color.White.copy(alpha = 0.16f) else line, Offset(plot.left, y), Offset(plot.right, y), 1.dp.toPx())
+        drawLine(if (db == 0.0) zeroLineColor else gridColor, Offset(plot.left, y), Offset(plot.right, y), 1.dp.toPx())
         val layout = measurer.measure(label, style)
         drawText(layout, topLeft = Offset(plot.left - layout.size.width - 6.dp.toPx(), y - layout.size.height / 2f))
     }
     GridFrequencies.forEachIndexed { i, f ->
         val x = plot.x(f)
-        drawLine(line, Offset(x, plot.top), Offset(x, plot.bottom), 1.dp.toPx())
+        drawLine(gridColor, Offset(x, plot.top), Offset(x, plot.bottom), 1.dp.toPx())
         val layout = measurer.measure(GridLabels[i], style)
         val lx = (x - layout.size.width / 2f).coerceIn(plot.left - 4.dp.toPx(), plot.right - layout.size.width.toFloat())
         drawText(layout, topLeft = Offset(lx, plot.bottom + 6.dp.toPx()))
     }
 }
 
-private fun DrawScope.drawSpectrum(plot: Plot, levels: FloatArray) {
+private fun DrawScope.drawSpectrum(plot: Plot, levels: FloatArray, tint: Color) {
     val height = (plot.bottom - plot.top) * 0.55f
     val path = Path()
     var any = false
@@ -409,12 +416,12 @@ private fun DrawScope.drawSpectrum(plot: Plot, levels: FloatArray) {
     drawPath(
         path,
         Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.09f), Color.White.copy(alpha = 0.01f)),
+            listOf(tint.copy(alpha = 0.09f), tint.copy(alpha = 0.01f)),
             startY = plot.bottom - height,
             endY = plot.bottom,
         ),
     )
-    drawPath(stroke, Color.White.copy(alpha = 0.12f), style = Stroke(1.dp.toPx()))
+    drawPath(stroke, tint.copy(alpha = 0.12f), style = Stroke(1.dp.toPx()))
 }
 
 @Composable
@@ -432,7 +439,7 @@ private fun NodeDetail(
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.loc_eq_node, frequencyLabel(node.frequency)),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White,
+                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = LabColors.Primary,
                 )
                 Text(
                     "${localizedFilterType(node.filterType).lowercase()} · Q ${String.format("%.1f", node.q)}" +
@@ -450,8 +457,12 @@ private fun NodeDetail(
                 FilterType.HSC to stringResource(R.string.loc_eq_high_shelf),
             ).forEach { (type, label) ->
                 val picked = node.filterType == type
-                val bg by animateColorAsState(if (picked) Color(0xFFD1D1D6) else Color.Black, tween(160), label = "type")
-                val fg by animateColorAsState(if (picked) Color.Black else Color.White, tween(160), label = "typeText")
+                val bg by animateColorAsState(
+                    if (picked) PlayderTheme.colors.surfaceControl else PlayderTheme.colors.surfaceRaised,
+                    tween(160),
+                    label = "type",
+                )
+                val fg = LabColors.Primary
                 Box(
                     modifier = Modifier
                         .weight(1f)

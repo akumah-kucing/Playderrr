@@ -47,6 +47,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -706,7 +707,7 @@ internal fun ArtistShelfTitle(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
                     shape = RoundedCornerShape(18.dp),
-                    containerColor = Color(0xFF1E1F23),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     menu { menuOpen = false }
                 }
@@ -734,12 +735,12 @@ internal fun ArtistShelfTitle(
 @Composable
 internal fun ArtistMenuItem(text: String, icon: Int, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(text = text, style = TrackTitleStyle, color = Color.White) },
+        text = { Text(text = text, style = TrackTitleStyle, color = MaterialTheme.colorScheme.onSurface) },
         leadingIcon = {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.8f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
         },

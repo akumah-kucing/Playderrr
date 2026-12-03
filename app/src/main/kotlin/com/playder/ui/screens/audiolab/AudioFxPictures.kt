@@ -31,6 +31,7 @@ import com.playder.eq.SpatialSettings
 import com.playder.eq.VolumeSettings
 import com.playder.eq.audio.AudioTap
 import com.playder.eq.audio.SpatialMode
+import com.playder.ui.theme.PlayderTheme
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
@@ -62,15 +63,16 @@ internal class PictureClock {
 }
 
 @Composable
-internal fun PictureCanvas(draw: DrawScope.(t: Float, clock: PictureClock) -> Unit) {
+internal fun PictureCanvas(draw: DrawScope.(t: Float, clock: PictureClock, ink: Color) -> Unit) {
     val onScreen = rememberOnScreen()
     val held = rememberPicturesHeld(onScreen)
     val time = rememberLabTime(held)
     val clock = remember { PictureClock() }
+    val ink = PlayderTheme.colors.textPrimary
     Canvas(Modifier.fillMaxSize().trackOnScreen(onScreen)) {
         val t = time.value
         clock.tick(t)
-        draw(t, clock)
+        draw(t, clock, ink)
     }
 }
 
@@ -86,7 +88,7 @@ private class LevelHistory {
 fun LoudnessPicture(settings: LoudnessSettings, fx: AudioFxService) {
     val on by animateFloatAsState(if (settings.enabled) 1f else 0f, tween(400), label = "on")
     val history = remember { LevelHistory() }
-    PictureCanvas { t, clock ->
+    PictureCanvas { t, clock, ink ->
         history.accumulated += clock.dt
         if (history.accumulated > 1f / 24f) {
             history.accumulated = 0f
@@ -121,11 +123,11 @@ fun LoudnessPicture(settings: LoudnessSettings, fx: AudioFxService) {
             // what came in, faint; what goes out, solid, mirrored around the middle like a waveform
             val inHalf = (bottom - yIn) / 2f
             val outHalf = (bottom - yOut) / 2f
-            drawRoundRect(Color.White.copy(alpha = 0.12f), Offset(x, mid - inHalf), Size(barW * 0.62f, inHalf * 2),
+            drawRoundRect(ink.copy(alpha = 0.12f), Offset(x, mid - inHalf), Size(barW * 0.62f, inHalf * 2),
                 CornerRadius(barW * 0.3f))
             val limited = on > 0.5f && outDb >= -0.6f
             drawRoundRect(
-                if (limited) Color.White else Color.White.copy(alpha = 0.72f),
+                if (limited) ink else ink.copy(alpha = 0.72f),
                 Offset(x, mid - outHalf), Size(barW * 0.62f, outHalf * 2), CornerRadius(barW * 0.3f),
             )
         }
@@ -133,15 +135,15 @@ fun LoudnessPicture(settings: LoudnessSettings, fx: AudioFxService) {
         val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
         val mid = (top + bottom) / 2f
         val half = (bottom - ceiling) / 2f
-        drawLine(Color.White.copy(alpha = 0.3f * on + 0.08f), Offset(10.dp.toPx(), mid - half), Offset(w - 10.dp.toPx(), mid - half),
+        drawLine(ink.copy(alpha = 0.3f * on + 0.08f), Offset(10.dp.toPx(), mid - half), Offset(w - 10.dp.toPx(), mid - half),
             1.dp.toPx(), pathEffect = dash)
-        drawLine(Color.White.copy(alpha = 0.3f * on + 0.08f), Offset(10.dp.toPx(), mid + half), Offset(w - 10.dp.toPx(), mid + half),
+        drawLine(ink.copy(alpha = 0.3f * on + 0.08f), Offset(10.dp.toPx(), mid + half), Offset(w - 10.dp.toPx(), mid + half),
             1.dp.toPx(), pathEffect = dash)
         // how hard it's working right now
         val reduction = (-fx.loudnessReductionDb).coerceIn(0f, 12f) / 12f * on
         if (reduction > 0.01f) {
             val meterH = (bottom - top) * reduction
-            drawRoundRect(Color.White.copy(alpha = 0.85f), Offset(w - 7.dp.toPx(), top), Size(3.dp.toPx(), meterH), CornerRadius(2.dp.toPx()))
+            drawRoundRect(ink.copy(alpha = 0.85f), Offset(w - 7.dp.toPx(), top), Size(3.dp.toPx(), meterH), CornerRadius(2.dp.toPx()))
         }
     }
 }
@@ -154,7 +156,7 @@ fun SpatialPicture(settings: SpatialSettings) {
     val speakers by animateFloatAsState(if (settings.mode == SpatialMode.Speakers) 1f else 0f, tween(500), label = "mode")
     val angle by animateFloatAsState(settings.speakerAngle, spring(dampingRatio = 0.8f, stiffness = 140f), label = "angle")
     val feed by animateFloatAsState(settings.feedDb, tween(300), label = "feed")
-    PictureCanvas { t, clock ->
+    PictureCanvas { t, clock, ink ->
         val w = size.width
         val h = size.height
         val head = Offset(w / 2f, h * 0.66f)
@@ -164,14 +166,14 @@ fun SpatialPicture(settings: SpatialSettings) {
         val pulse = clock.level.punch
 
         // head, nose up, ears
-        drawCircle(Color.White.copy(alpha = 0.9f), r, head, style = Stroke(1.6.dp.toPx()))
+        drawCircle(ink.copy(alpha = 0.9f), r, head, style = Stroke(1.6.dp.toPx()))
         drawPath(Path().apply {
             moveTo(head.x - 4.dp.toPx(), head.y - r + 1.dp.toPx())
             lineTo(head.x, head.y - r - 6.dp.toPx())
             lineTo(head.x + 4.dp.toPx(), head.y - r + 1.dp.toPx())
-        }, Color.White.copy(alpha = 0.9f), style = Stroke(1.6.dp.toPx()))
-        drawCircle(Color.White, 3.dp.toPx(), earL)
-        drawCircle(Color.White, 3.dp.toPx(), earR)
+        }, ink.copy(alpha = 0.9f), style = Stroke(1.6.dp.toPx()))
+        drawCircle(ink, 3.dp.toPx(), earL)
+        drawCircle(ink, 3.dp.toPx(), earR)
 
         // stereo as headphones play it: each side only in its own ear, inside the head
         val inside = 1f - on
@@ -231,14 +233,14 @@ private fun DrawScope.flowLine(from: Offset, to: Offset, color: Color, t: Float,
 fun AtmosPicture(enabled: Boolean, renderOnHeadphones: Boolean) {
     val on by animateFloatAsState(if (enabled) 1f else 0f, tween(500), label = "on")
     val render by animateFloatAsState(if (enabled && renderOnHeadphones) 1f else 0f, tween(500), label = "render")
-    PictureCanvas { t, clock ->
+    PictureCanvas { t, clock, ink ->
         val w = size.width
         val h = size.height
         val c = Offset(w / 2f, h * 0.74f)
         val rx = w * 0.36f
         val ry = h * 0.2f
         val dome = h * 0.56f
-        val line = Color.White.copy(alpha = 0.12f + 0.2f * on)
+        val line = ink.copy(alpha = 0.12f + 0.2f * on)
 
         // floor ring and dome
         drawOval(line, Offset(c.x - rx, c.y - ry), Size(rx * 2, ry * 2), style = Stroke(1.dp.toPx()))
@@ -254,18 +256,18 @@ fun AtmosPicture(enabled: Boolean, renderOnHeadphones: Boolean) {
         bed.forEach { az ->
             val a = Math.toRadians(az.toDouble() - 90)
             val p = Offset(c.x + (cos(a) * rx).toFloat(), c.y + (sin(a) * ry).toFloat())
-            drawCircle(Color.White.copy(alpha = 0.25f + 0.45f * on), 2.6.dp.toPx(), p)
+            drawCircle(ink.copy(alpha = 0.25f + 0.45f * on), 2.6.dp.toPx(), p)
         }
         if (on > 0.01f) {
             listOf(-45f, 45f, -135f, 135f).forEach { az ->
                 val a = Math.toRadians(az.toDouble() - 90)
                 val p = Offset(c.x + (cos(a) * rx * 0.62f).toFloat(), c.y + (sin(a) * ry * 0.62f).toFloat() - dome * 0.72f)
-                drawCircle(Color.White.copy(alpha = 0.55f * on), 2.6.dp.toPx(), p)
+                drawCircle(ink.copy(alpha = 0.55f * on), 2.6.dp.toPx(), p)
             }
         }
 
         // the listener
-        drawCircle(Color.White.copy(alpha = 0.9f), 9.dp.toPx(), Offset(c.x, c.y - 4.dp.toPx()), style = Stroke(1.5.dp.toPx()))
+        drawCircle(ink.copy(alpha = 0.9f), 9.dp.toPx(), Offset(c.x, c.y - 4.dp.toPx()), style = Stroke(1.5.dp.toPx()))
 
         // objects: with atmos they fly around and above, without they flatten into stereo
         val colors = listOf(Color(0xFF6BBAF2), Color(0xFFF28BA8), Color(0xFF8FD98B))
@@ -296,7 +298,7 @@ fun SpeedPicture(settings: PlaybackSettings) {
     val speed by animateFloatAsState(settings.speed, spring(dampingRatio = 0.9f, stiffness = 80f), label = "speed")
     val pitch by animateFloatAsState(settings.pitch, spring(dampingRatio = 0.9f, stiffness = 80f), label = "pitch")
     val spin = remember { Spin() }
-    PictureCanvas { t, clock ->
+    PictureCanvas { t, clock, ink ->
         val dt = clock.dt
         spin.angle = (spin.angle + dt * 200f * speed) % 360f
         spin.phase += dt * 2.4f * speed
@@ -333,7 +335,7 @@ fun SpeedPicture(settings: PlaybackSettings) {
             if (x == left) path.moveTo(x, y) else path.lineTo(x, y)
             x += 2.dp.toPx()
         }
-        drawPath(path, Color.White.copy(alpha = 0.9f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path, ink.copy(alpha = 0.9f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 
@@ -344,18 +346,18 @@ fun VolumeCurvePicture(settings: VolumeSettings, volume: Float) {
     val exponent by animateFloatAsState(if (settings.enabled) settings.exponent else 1f, spring(dampingRatio = 0.85f, stiffness = 160f), label = "exp")
     val limit by animateFloatAsState(if (settings.enabled) settings.limit else 1f, tween(300), label = "limit")
     val position by animateFloatAsState(volume, tween(200), label = "vol")
-    PictureCanvas { _, clock ->
+    PictureCanvas { _, clock, ink ->
         val w = size.width
         val h = size.height
         val plot = Rect(16.dp.toPx(), 14.dp.toPx(), w - 16.dp.toPx(), h - 14.dp.toPx())
         fun at(p: Float) = Offset(plot.left + p * plot.width, plot.bottom - limit * p.pow(exponent) * plot.height)
 
         // linear, for comparison
-        drawLine(Color.White.copy(alpha = 0.16f), Offset(plot.left, plot.bottom), Offset(plot.right, plot.top), 1.dp.toPx(),
+        drawLine(ink.copy(alpha = 0.16f), Offset(plot.left, plot.bottom), Offset(plot.right, plot.top), 1.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
         if (limit < 0.999f) {
             val y = plot.bottom - limit * plot.height
-            drawLine(Color.White.copy(alpha = 0.3f), Offset(plot.left, y), Offset(plot.right, y), 1.dp.toPx(),
+            drawLine(ink.copy(alpha = 0.3f), Offset(plot.left, y), Offset(plot.right, y), 1.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
         }
         val curve = Path()
@@ -367,15 +369,15 @@ fun VolumeCurvePicture(settings: VolumeSettings, volume: Float) {
         }
         fill.lineTo(plot.right, plot.bottom)
         fill.close()
-        drawPath(fill, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent), plot.top, plot.bottom))
-        drawPath(curve, Color.White, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(fill, Brush.verticalGradient(listOf(ink.copy(alpha = 0.14f), Color.Transparent), plot.top, plot.bottom))
+        drawPath(curve, ink, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round))
         // ten equal steps of the slider: see how small the quiet ones are
         for (i in 1..9) {
             val p = at(i / 10f)
-            drawLine(Color.White.copy(alpha = 0.25f), Offset(p.x, plot.bottom), Offset(p.x, p.y), 1.dp.toPx())
+            drawLine(ink.copy(alpha = 0.25f), Offset(p.x, plot.bottom), Offset(p.x, p.y), 1.dp.toPx())
         }
         val dot = at(position.coerceIn(0f, 1f))
-        drawCircle(Color.White.copy(alpha = 0.18f + 0.2f * clock.level.punch), 11.dp.toPx(), dot)
-        drawCircle(Color.White, 5.dp.toPx(), dot)
+        drawCircle(ink.copy(alpha = 0.18f + 0.2f * clock.level.punch), 11.dp.toPx(), dot)
+        drawCircle(ink, 5.dp.toPx(), dot)
     }
 }

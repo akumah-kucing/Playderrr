@@ -108,7 +108,8 @@ fun LibraryHomeScreen(
     val collapse = rememberCollapseProgress(listState)
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
-    val openImportSheet = { menuState.showLibraryImportSheet() }
+    val importSheetSurface = com.playder.ui.theme.PlayderTheme.colors.page
+    val openImportSheet = { menuState.showLibraryImportSheet(importSheetSurface) }
     val openImportProgress = { navController.navigate(ImportProgressRoute) }
     val resyncAll = rememberResyncAll(navController)
     val openTransfer = { kind: TransferKind -> menuState.showTransferSheet(kind, importViewModel) }

@@ -141,7 +141,14 @@ internal fun UserProfilePage(
     val popup = LocalZoomOutOverlayState.current
     val statusBarTop = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
     val name = idCardName(username)
-    val openEditor = { popup.showEditProfileSheet(currentName = username, currentPhoto = photo) }
+    val profileSheetSurface = com.playder.ui.theme.PlayderTheme.colors.page
+    val openEditor = {
+        popup.showEditProfileSheet(
+            currentName = username,
+            currentPhoto = photo,
+            surface = profileSheetSurface,
+        )
+    }
 
     Column(
         modifier = Modifier

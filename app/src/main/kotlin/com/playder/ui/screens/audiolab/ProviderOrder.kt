@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import kotlin.math.roundToInt
 
 private val ArrowGap = 26.dp
@@ -63,6 +64,7 @@ fun ProviderOrder(
     status: @Composable (String) -> String? = { null },
     onTap: (String) -> Unit = {},
 ) {
+    val colors = PlayderTheme.colors
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     // rows sit on fixed slots so they can slide; a big system font makes the slots taller
@@ -80,7 +82,7 @@ fun ProviderOrder(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
-            .background(Color(0xFF1A1A1C))
+            .background(colors.surfaceRaised)
             .padding(12.dp),
     ) {
         Box(Modifier.fillMaxWidth().height(rowHeight * items.size + ArrowGap * (items.size - 1).coerceAtLeast(0))) {
@@ -93,7 +95,7 @@ fun ProviderOrder(
                         .size(width = 24.dp, height = ArrowGap),
                 ) {
                     // the mock's chevron: this one hands on to the next
-                    val c = Color.White.copy(alpha = 0.3f)
+                    val c = colors.textTertiary.copy(alpha = 0.5f)
                     val stroke = 2.dp.toPx()
                     val cx = size.width / 2
                     val cy = size.height / 2
@@ -130,7 +132,7 @@ fun ProviderOrder(
                             .fillMaxWidth()
                             .height(rowHeight)
                             .clip(RoundedCornerShape(22.dp))
-                            .background(if (isDragged) Color(0xFF242428) else Color(0xFF111113))
+                            .background(if (isDragged) colors.surfaceElevated else colors.surface)
                             .clickable { onTap(id) }
                             .padding(start = 16.dp, end = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -140,7 +142,7 @@ fun ProviderOrder(
                         }
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f).graphicsLayer { alpha = if (on) 1f else 0.5f }) {
-                            Text(name(id), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White, maxLines = 1)
+                            Text(name(id), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.textPrimary, maxLines = 1)
                             status(id)?.let {
                                 Text(it, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary, maxLines = 1)
                             }

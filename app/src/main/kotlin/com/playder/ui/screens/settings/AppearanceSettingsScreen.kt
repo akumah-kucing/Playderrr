@@ -37,6 +37,7 @@ import com.playder.R
 import com.playder.constants.BlurStrengthPxKey
 import com.playder.constants.CanvasThumbnailAnimationKey
 import com.playder.constants.CanvasWifiOnlyKey
+import com.playder.constants.DarkModeKey
 import com.playder.constants.DisableBlurKey
 import com.playder.constants.EnableElementBlurAnimatorKey
 import com.playder.constants.EnableProgressiveBlurKey
@@ -45,6 +46,7 @@ import com.playder.constants.LyricsMotionStyle
 import com.playder.constants.LyricsMotionStyleKey
 import com.playder.constants.LyricsWaveAnimationKey
 import com.playder.constants.PlayVideoBackgroundKey
+import com.playder.constants.PureBlackKey
 import com.playder.constants.ShowFormatBadgeKey
 import com.playder.constants.ShowFormatSampleRateKey
 import com.playder.constants.YtVideoBackgroundLyricsSyncKey
@@ -55,7 +57,9 @@ import com.playder.ui.component.SettingsGroupStyle
 import com.playder.ui.component.SettingsItem
 import com.playder.ui.component.SubSettingsScaffold
 import com.playder.ui.component.SubSettingsSearchBar
+import com.playder.ui.screens.DarkMode
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import com.playder.utils.rememberEnumPreference
 import com.playder.utils.rememberPreference
 import kotlin.math.roundToInt
@@ -122,6 +126,15 @@ fun AppearanceSettingsScreen(navController: NavController) {
         LyricsMotionStyleKey,
         defaultValue = LyricsMotionStyle.MOTION,
     )
+    val (darkMode, onDarkModeChange) = rememberEnumPreference(
+        DarkModeKey,
+        defaultValue = DarkMode.AUTO,
+    )
+    val (pureBlack, onPureBlackChange) = rememberPreference(
+        PureBlackKey,
+        defaultValue = false,
+    )
+    val isDarkTheme = PlayderTheme.isDark
 
     SubSettingsScaffold(
         title = stringResource(R.string.appearance),
@@ -133,7 +146,7 @@ fun AppearanceSettingsScreen(navController: NavController) {
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
-            color = Color.White,
+            color = PlayderTheme.colors.textPrimary,
             modifier = Modifier.padding(bottom = 10.dp, start = 4.dp)
         )
 
@@ -333,11 +346,56 @@ fun AppearanceSettingsScreen(navController: NavController) {
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
-            color = Color.White,
+            color = PlayderTheme.colors.textPrimary,
             modifier = Modifier.padding(bottom = 10.dp, start = 4.dp)
         )
 
         val globalToggleItems = listOf(
+            SettingsItem(
+                title = { Text(stringResource(R.string.theme_mode)) },
+                highlightKey = "Theme dark light device system",
+                description = {
+                    Column(modifier = Modifier.padding(top = 6.dp)) {
+                        Text(
+                            text = stringResource(R.string.theme_mode_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = PlayderTheme.colors.textSecondary,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        ThemeModeToggle(
+                            selected = darkMode,
+                            onSelect = onDarkModeChange,
+                        )
+                    }
+                },
+                icon = painterResource(R.drawable.palette),
+                iconShape = CircleShape,
+                onClick = {
+                    val next = when (darkMode) {
+                        DarkMode.ON -> DarkMode.OFF
+                        DarkMode.OFF -> DarkMode.AUTO
+                        DarkMode.AUTO -> DarkMode.ON
+                    }
+                    onDarkModeChange(next)
+                },
+            ),
+            SettingsItem(
+                title = { Text(stringResource(R.string.pure_black)) },
+                highlightKey = "Pure black",
+                descriptionText = stringResource(R.string.loc_pure_black_desc),
+                icon = painterResource(R.drawable.contrast),
+                iconShape = CircleShape,
+                isVisible = isDarkTheme,
+                isSubOption = true,
+                onClick = { onPureBlackChange(!pureBlack) },
+                trailingContent = {
+                    AppSwitch(
+                        checked = pureBlack,
+                        onCheckedChange = onPureBlackChange,
+                        enabled = isDarkTheme,
+                    )
+                },
+            ),
             SettingsItem(
                 title = { Text(androidx.compose.ui.res.stringResource(com.playder.R.string.player_background_blur)) },
                 highlightKey = "Blur",
@@ -376,7 +434,7 @@ fun AppearanceSettingsScreen(navController: NavController) {
                         text = stringResource(if (blurQuality == com.playder.constants.BlurQuality.LOW) R.string.loc_blur_low else R.string.loc_blur_high),
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.70f),
+                        color = PlayderTheme.colors.textPrimary.copy(alpha = 0.70f),
                     )
                 },
             ),
@@ -409,7 +467,7 @@ fun AppearanceSettingsScreen(navController: NavController) {
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
-                            color = Color.White.copy(alpha = 0.70f),
+                            color = PlayderTheme.colors.textPrimary.copy(alpha = 0.70f),
                         )
                     }
                 },
@@ -462,21 +520,22 @@ private fun LyricsStyleToggle(
     selected: LyricsMotionStyle,
     onSelect: (LyricsMotionStyle) -> Unit,
 ) {
+    val colors = PlayderTheme.colors
     Row(
         modifier = Modifier
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.08f))
+            .background(colors.textPrimary.copy(alpha = 0.08f))
             .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         LyricsMotionStyle.entries.forEach { style ->
             val isSelected = style == selected
             val background by animateColorAsState(
-                targetValue = if (isSelected) Color.White else Color.Transparent,
+                targetValue = if (isSelected) colors.actionContainer else Color.Transparent,
                 label = "lyricsStyleChip",
             )
             val content by animateColorAsState(
-                targetValue = if (isSelected) Color.Black else Color.White.copy(alpha = 0.7f),
+                targetValue = if (isSelected) colors.actionContent else colors.textPrimary.copy(alpha = 0.7f),
                 label = "lyricsStyleChipText",
             )
             Text(
@@ -494,6 +553,60 @@ private fun LyricsStyleToggle(
                     ) { onSelect(style) }
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             )
+        }
+    }
+}
+
+/** Three-way pill selector for Dark / Light / Device theme mode. */
+@Composable
+private fun ThemeModeToggle(
+    selected: DarkMode,
+    onSelect: (DarkMode) -> Unit,
+) {
+    val colors = PlayderTheme.colors
+    val options = listOf(
+        DarkMode.ON to R.string.dark_theme,
+        DarkMode.OFF to R.string.theme_light,
+        DarkMode.AUTO to R.string.theme_device,
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .background(colors.textPrimary.copy(alpha = 0.08f))
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        options.forEach { (mode, labelRes) ->
+            val isSelected = mode == selected
+            val background by animateColorAsState(
+                targetValue = if (isSelected) colors.actionContainer else Color.Transparent,
+                label = "themeModeChip",
+            )
+            val content by animateColorAsState(
+                targetValue = if (isSelected) colors.actionContent else colors.textPrimary.copy(alpha = 0.72f),
+                label = "themeModeChipText",
+            )
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(CircleShape)
+                    .background(background)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { onSelect(mode) }
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(labelRes),
+                    color = content,
+                    fontFamily = InterFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                )
+            }
         }
     }
 }

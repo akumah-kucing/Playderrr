@@ -77,9 +77,9 @@ private enum class ImportStep { Providers, ProviderSetup, WhatToSync, SyncOption
 private val SheetHandleRow = 32.dp
 
 /** Opens the import sheet over whatever is showing: the onboarding's import pages, in one sheet. */
-fun PopupSheetState.showLibraryImportSheet() {
+fun PopupSheetState.showLibraryImportSheet(surface: Color) {
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(fullBleed = true, surface = Onb.Page) {
+    sheet = showWithHandle(fullBleed = true, surface = surface) {
         LibraryImportFlow(onClose = { sheet?.dismiss() })
     }
 }

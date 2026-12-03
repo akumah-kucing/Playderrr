@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.playder.ui.component.smoothstep
 import com.playder.ui.player.LyricsAlignment
+import com.playder.ui.player.menu.MenuRowSurface
 import kotlin.math.roundToInt
 
 @Composable
@@ -48,6 +49,7 @@ internal fun ShareFlight(session: LyricsShareSession) {
     val choreo = session.choreography
     val measurer = rememberTextMeasurer()
     val clip = remember { Path() }
+    val rowSurface = MenuRowSurface
     // the last place the line was seen, for when it scrolls out of the lyrics mid-flight
     val lastSource = remember { arrayOfNulls<Rect>(1) }
 
@@ -68,7 +70,7 @@ internal fun ShareFlight(session: LyricsShareSession) {
                 val to = session.flightTarget?.takeIf { it.isAttached }?.fullBoundsInWindow()
                 // flying back to a line that has scrolled away: fade out on the way instead
                 val gone = if (live == null) choreo.travel() else 1f
-                drawFlight(session, source, from, to, measurer, clip, choreo.pillAlpha() * gone)
+                drawFlight(session, source, from, to, measurer, clip, rowSurface, choreo.pillAlpha() * gone)
             },
     )
 }
@@ -80,6 +82,7 @@ private fun DrawScope.drawFlight(
     to: Rect?,
     measurer: TextMeasurer,
     clip: Path,
+    rowSurface: Color,
     alpha: Float,
 ) {
     if (alpha <= 0f) return
@@ -137,6 +140,7 @@ private fun DrawScope.drawFlight(
                 fill = if (picked && !session.pastCard(session.held)) 1f else 0f,
                 outline = if (picked && session.pastCard(session.held)) 1f else 0f,
                 palette = session.palette,
+                rowSurface = rowSurface,
                 corner = corner,
                 size = size,
                 alpha = landed,

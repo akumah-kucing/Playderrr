@@ -44,6 +44,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalDensity
+import com.playder.ui.theme.PlayderTheme
 
 private val IMAGE_INSET = 20.dp
 private val IMAGE_CORNER = 28.dp
@@ -57,6 +58,7 @@ fun PhotoCropperContainer(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
+    val colors = PlayderTheme.colors
     val coroutineScope = rememberCoroutineScope()
     val insetPx = with(LocalDensity.current) { IMAGE_INSET.toPx() }
     var bitmap by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -118,7 +120,7 @@ fun PhotoCropperContainer(
 
     val effectiveProgress = overlayProgress.value
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = Modifier.fillMaxSize().background(colors.page)) {
 
         Box(
             modifier = Modifier
@@ -165,7 +167,7 @@ fun PhotoCropperContainer(
                     .fillMaxSize()
                     .padding(top = 48.dp)
                     .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                    .background(Color(0xFF121212))
+                    .background(colors.surface)
             ) {
 
                 Box(
@@ -175,7 +177,7 @@ fun PhotoCropperContainer(
                         .width(64.dp)
                         .height(4.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.5f))
+                        .background(colors.textSecondary.copy(alpha = 0.5f))
                 )
 
                 Box(
@@ -249,7 +251,7 @@ fun PhotoCropperContainer(
                     )
 
                     drawCircle(
-                        color = Color.White,
+                        color = colors.textPrimary,
                         radius = cropRadius,
                         center = cropCenter,
                         style = Stroke(width = 2.dp.toPx())
@@ -279,13 +281,16 @@ fun PhotoCropperContainer(
 
         Button(
             onClick = onSelectNewImage,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF222222)),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colors.actionContainer,
+                contentColor = colors.actionContent,
+            ),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
         ) {
-            Text("Select new image", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text("Select new image", color = colors.actionContent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
 
         Button(
@@ -327,13 +332,16 @@ fun PhotoCropperContainer(
                     }
                 }
             },
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF333333)),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colors.actionContainer,
+                contentColor = colors.actionContent,
+            ),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
         ) {
-            Text("Done", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text("Done", color = colors.actionContent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
         }
     }

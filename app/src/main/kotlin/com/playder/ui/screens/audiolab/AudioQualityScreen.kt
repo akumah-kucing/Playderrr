@@ -57,6 +57,7 @@ import com.playder.constants.AudioQuality
 import com.playder.constants.AudioQualityKey
 import com.playder.eq.audio.AudioTap
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import com.playder.utils.rememberEnumPreference
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -251,7 +252,7 @@ private fun ProviderCaption(logo: Int?, name: String, status: String, on: Boolea
         Box(Modifier.graphicsLayer { alpha = if (on) 1f else 0.45f }) { ProviderLogo(logo, size = 24) }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
+            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = LabColors.Primary)
             Text(status, fontFamily = InterFontFamily, fontSize = 11.sp, lineHeight = 14.sp, color = LabColors.Secondary)
         }
     }
@@ -275,7 +276,12 @@ internal fun ProviderLogo(logo: Int?, size: Int) {
 
 @Composable
 private fun QualityRow(title: String, description: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val bg by animateColorAsState(if (selected) Color(0xFF2A2A2E) else Color(0xFF111113), tween(200), label = "row")
+    val colors = PlayderTheme.colors
+    val bg by animateColorAsState(
+        if (selected) colors.surfaceElevated else colors.surfaceRaised,
+        tween(200),
+        label = "row",
+    )
     val alpha by animateFloatAsState(if (enabled) 1f else 0.35f, tween(250), label = "enabled")
     val check by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 500f), label = "check")
     Row(
@@ -284,13 +290,13 @@ private fun QualityRow(title: String, description: String, selected: Boolean, en
             .graphicsLayer { this.alpha = alpha }
             .clip(RoundedCornerShape(18.dp))
             .background(bg)
-            .border(1.dp, if (selected) Color.White.copy(alpha = 0.22f) else Color.Transparent, RoundedCornerShape(18.dp))
+            .border(1.dp, if (selected) colors.divider else Color.Transparent, RoundedCornerShape(18.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = colors.textPrimary)
             Text(description, fontFamily = InterFontFamily, fontSize = 11.sp, lineHeight = 14.sp, color = LabColors.Secondary)
         }
         Spacer(Modifier.width(10.dp))
@@ -298,7 +304,7 @@ private fun QualityRow(title: String, description: String, selected: Boolean, en
             modifier = Modifier.size(22.dp).graphicsLayer { scaleX = check; scaleY = check; this.alpha = check },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(painterResource(R.drawable.check), null, tint = colors.textPrimary, modifier = Modifier.size(20.dp))
         }
     }
 }

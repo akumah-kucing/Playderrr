@@ -63,11 +63,10 @@ import com.playder.LocalPlayerAwareWindowInsets
 import com.playder.R
 import com.playder.ui.component.BlurEffectCache
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import kotlin.math.roundToInt
 
 /** the backdrop behind the sheet, and the sheet itself */
-private val PageBackdrop = Color(0xFF141416)
-private val SheetColor = Color.Black
 private val SheetCorner = 40.dp
 
 /** past this the sheet's content stops widening, so a tablet reads like a wide phone */
@@ -96,6 +95,7 @@ fun AudioLabPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
+    val colors = PlayderTheme.colors
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
@@ -103,7 +103,7 @@ fun AudioLabPage(
         modifier = modifier
             .fillMaxSize()
             // what shows round the backdrop's edges as it shrinks back
-            .background(Color.Black),
+            .background(colors.page),
     ) {
         val wide = maxWidth > ContentMaxWidth + SideMargin * 2
         // on a tablet the title lines up with the sheet's content, not the screen's edge
@@ -145,10 +145,10 @@ fun AudioLabPage(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                // black to the bottom even when there's little on the page
+                                // extend the sheet to the bottom even when there's little on the page
                                 .heightIn(min = viewport - headerDp + SheetCorner)
                                 .clip(RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner))
-                                .background(SheetColor),
+                                .background(colors.page),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Column(
@@ -180,6 +180,7 @@ internal val LabArtOverhang = 64.dp
 /** the dotted backdrop with title and picture as one layer, it shrinks, rounds, dims and blurs as the sheet slides over it, blur only on android 12+ */
 @Composable
 private fun LabBackdrop(scroll: ScrollState, headerHeight: Int, content: @Composable BoxScope.() -> Unit) {
+    val colors = PlayderTheme.colors
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -199,8 +200,8 @@ private fun LabBackdrop(scroll: ScrollState, headerHeight: Int, content: @Compos
                     null
                 }
             }
-            .background(PageBackdrop)
-            .dotGrid(),
+            .background(colors.surface)
+            .dotGrid(colors.textTertiary.copy(alpha = 0.2f)),
         content = content,
     )
 }
@@ -214,7 +215,7 @@ fun LabSheetTitle(text: String, modifier: Modifier = Modifier) {
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         letterSpacing = (-0.02).em,
-        color = Color(0xFF8E8E93),
+        color = PlayderTheme.colors.textSecondary,
         modifier = modifier.padding(start = 4.dp, top = 6.dp, bottom = 12.dp),
     )
 }
@@ -226,7 +227,7 @@ fun LabGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
-            .background(Color(0xFF1A1A1C))
+            .background(PlayderTheme.colors.surfaceRaised)
             .padding(12.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         content = content,
@@ -256,7 +257,7 @@ private fun LabHeader(
             fontSize = title.firstSize * keep,
             lineHeight = title.firstSize * keep * 0.95f,
             letterSpacing = (-0.035).em,
-            color = if (title.firstDim) Color(0xFF8A8A8E) else Color.White,
+            color = if (title.firstDim) PlayderTheme.colors.textSecondary else PlayderTheme.colors.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Clip,
             softWrap = false,
@@ -270,7 +271,7 @@ private fun LabHeader(
                 fontSize = title.secondSize * keep,
                 lineHeight = title.secondSize * keep * 0.92f,
                 letterSpacing = (-0.04).em,
-                color = Color.White,
+                color = PlayderTheme.colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Clip,
                 softWrap = false,
@@ -284,7 +285,7 @@ private fun LabHeader(
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 letterSpacing = 0.06.em,
-                color = Color(0xFF8A8A8E),
+                color = PlayderTheme.colors.textSecondary,
                 maxLines = 2,
                 modifier = Modifier.widthIn(max = 220.dp),
             )
@@ -295,6 +296,7 @@ private fun LabHeader(
 /** keeps what scrolls up under the status bar and the back button readable */
 @Composable
 private fun TopScrim(scroll: ScrollState, headerHeight: Int, statusTop: Dp) {
+    val scrim = PlayderTheme.colors.page
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -304,35 +306,36 @@ private fun TopScrim(scroll: ScrollState, headerHeight: Int, statusTop: Dp) {
                 val reach = headerHeight - (statusTop + 64.dp).toPx()
                 alpha = ((scroll.value - reach) / 48.dp.toPx()).coerceIn(0f, 1f)
             }
-            .background(Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.85f), Color.Transparent))),
+            .background(Brush.verticalGradient(listOf(scrim, scrim.copy(alpha = 0.85f), Color.Transparent))),
     )
 }
 
 @Composable
 private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = PlayderTheme.colors
     Box(
         modifier = modifier
             .size(BackSize)
             .clip(CircleShape)
-            .background(Color(0xFF5E5E62))
+            .background(colors.surfaceElevated)
             .clickable(onClick = onBack),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(R.drawable.arrow_back_ios),
             contentDescription = androidx.compose.ui.res.stringResource(com.playder.R.string.cd_back),
-            tint = Color.White,
+            tint = colors.textPrimary,
             modifier = Modifier.size(15.dp).offset(x = 2.dp),
         )
     }
 }
 
 /** the faint dot grid of the backdrop: one dot drawn into a tile once and repeated by the gpu, drawing every dot was thousands of circles per paint */
-private fun Modifier.dotGrid(): Modifier = drawWithCache {
+private fun Modifier.dotGrid(dotColor: Color): Modifier = drawWithCache {
     val step = 12.dp.toPx().roundToInt().coerceAtLeast(2)
     val tile = ImageBitmap(step, step)
     val paint = Paint().apply {
-        color = Color.White.copy(alpha = 0.06f)
+        color = dotColor
         isAntiAlias = true
     }
     androidx.compose.ui.graphics.Canvas(tile).drawCircle(Offset(step / 2f, step / 2f), 0.9.dp.toPx(), paint)

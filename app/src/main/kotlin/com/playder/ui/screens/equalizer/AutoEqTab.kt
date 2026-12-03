@@ -86,6 +86,7 @@ import com.playder.ui.screens.audiolab.LabSlider
 import com.playder.ui.screens.audiolab.LabTextAction
 import com.playder.ui.screens.audiolab.LabToggleRow
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import com.playder.viewmodels.AudioLabViewModel
 import com.playder.viewmodels.AutoEqIndex
 import kotlinx.coroutines.launch
@@ -131,7 +132,7 @@ fun AutoEqTab(viewModel: AudioLabViewModel, eq: EqSettings) {
     }
 
     AnimatedVisibility(error != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-        Text(error.orEmpty(), fontFamily = InterFontFamily, fontSize = 13.sp, color = Color(0xFFFF8A80),
+        Text(error.orEmpty(), fontFamily = InterFontFamily, fontSize = 13.sp, color = Color(0xFFFF3B30),
             modifier = Modifier.padding(top = 10.dp, start = 6.dp))
     }
 
@@ -173,6 +174,8 @@ private fun ResponseGraph(measurement: AutoEqMeasurement?, correction: AutoEqCor
         Triple(Triple(raw, target, cor), lo, hi)
     }
 
+    val gridColor = LabColors.StageLine.copy(alpha = 0.7f)
+    val zeroLineColor = LabColors.Faint.copy(alpha = 0.65f)
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
@@ -193,7 +196,14 @@ private fun ResponseGraph(measurement: AutoEqMeasurement?, correction: AutoEqCor
         val step = if (range > 20) 10.0 else 5.0
         val labels = generateSequence(ceil(lo / step) * step) { it + step }.takeWhile { it <= hi }
             .map { (it - centre) to it.toInt().toString() }.toList()
-        drawGrid(plot, measurer, style, labels)
+        drawGrid(
+            plot,
+            measurer,
+            style,
+            gridColor,
+            zeroLineColor,
+            labels,
+        )
         if (data == null) return@Canvas
         val (raw, target, cor) = data.first
         val f = measurement!!.frequencies
@@ -229,7 +239,7 @@ private fun SelectedHeadphone(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(correction.model, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp,
-                    color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    color = LabColors.Primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(
                         stringResource(R.string.loc_eq_by_source, correction.source),
@@ -240,7 +250,7 @@ private fun SelectedHeadphone(
                 )
             }
             if (fitting) {
-                CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                CircularProgressIndicator(color = LabColors.Primary, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
             }
         }
@@ -301,13 +311,13 @@ private fun SelectedHeadphone(
 @Composable
 private fun FormGlyph(form: HeadphoneForm) {
     Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF2C2C2E)),
+        modifier = Modifier.size(40.dp).clip(CircleShape).background(PlayderTheme.colors.surfaceControl),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.headset_applemusic), null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Icon(painterResource(R.drawable.headset_applemusic), null, tint = LabColors.Primary, modifier = Modifier.size(20.dp))
         if (form != HeadphoneForm.OverEar) {
             Text(if (form == HeadphoneForm.InEar) "IEM" else "BUD", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold,
-                fontSize = 7.sp, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
+                fontSize = 7.sp, color = LabColors.Primary, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
         }
     }
 }
@@ -324,7 +334,7 @@ private fun Database(viewModel: AudioLabViewModel, selectedPath: String?, loadin
     LabCard(padding = 14.dp) {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.loc_eq_database), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White)
+                Text(stringResource(R.string.loc_eq_database), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = LabColors.Primary)
                 Text(stringResource(R.string.loc_eq_measured_by_reviewers), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
             }
             val ready = index as? AutoEqIndex.Ready
@@ -420,8 +430,8 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
                 value = query,
                 onValueChange = onQueryChange,
                 singleLine = true,
-                textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = Color.White),
-                cursorBrush = SolidColor(Color.White),
+                textStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 15.sp, color = LabColors.Primary),
+                cursorBrush = SolidColor(LabColors.Primary),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -456,7 +466,7 @@ private fun ModelRow(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(model.name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                    color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    color = LabColors.Primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (model.entries.size == 1) model.entries.first().sourceLabel
                     else stringResource(R.string.loc_eq_profile_count_many, model.entries.size),
@@ -465,9 +475,9 @@ private fun ModelRow(
             }
             when {
                 model.entries.size == 1 && loadingPath == model.entries.first().path ->
-                    CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                    CircularProgressIndicator(color = LabColors.Primary, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 picked && model.entries.size == 1 ->
-                    Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.check), null, tint = LabColors.Primary, modifier = Modifier.size(18.dp))
                 model.entries.size > 1 -> {
                     val turn by animateFloatAsState(if (expanded) 90f else 0f, tween(200), label = "chevron")
                     Icon(painterResource(R.drawable.navigate_next), null, tint = LabColors.Faint,
@@ -487,13 +497,13 @@ private fun ModelRow(
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(entry.sourceLabel, fontFamily = InterFontFamily, fontSize = 13.sp, color = Color.White,
+                    Text(entry.sourceLabel, fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Primary,
                         modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     when {
                         loadingPath == entry.path ->
-                            CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+                            CircularProgressIndicator(color = LabColors.Primary, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
                         entry.path == selectedPath ->
-                            Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Icon(painterResource(R.drawable.check), null, tint = LabColors.Primary, modifier = Modifier.size(16.dp))
                     }
                 }
             }

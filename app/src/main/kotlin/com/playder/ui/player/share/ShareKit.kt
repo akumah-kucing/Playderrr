@@ -91,12 +91,13 @@ internal fun DrawScope.drawShareRowLook(
     fill: Float,
     outline: Float,
     palette: List<Color>,
+    rowSurface: Color,
     corner: Float,
     size: Size = this.size,
     alpha: Float = 1f,
 ) {
     val radius = CornerRadius(corner)
-    drawRoundRect(MenuRowSurface, size = size, cornerRadius = radius, alpha = alpha)
+    drawRoundRect(rowSurface, size = size, cornerRadius = radius, alpha = alpha)
     val brush = pickedBrush(palette, size.width)
     if (fill > 0f) drawRoundRect(brush, size = size, cornerRadius = radius, alpha = fill * alpha)
     if (outline > 0f) {

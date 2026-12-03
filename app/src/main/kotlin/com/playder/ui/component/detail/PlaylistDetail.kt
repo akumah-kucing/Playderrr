@@ -1086,7 +1086,7 @@ fun PlaylistSearchControl(onClick: () -> Unit) {
     Text(
         text = "search",
         style = PlaylistStatsStyle.copy(fontSize = 12.sp),
-        color = Color.White.copy(alpha = 0.72f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
@@ -1122,7 +1122,7 @@ fun <T : Enum<T>> PlaylistSortControl(
             Icon(
                 painter = painterResource(R.drawable.expand_more),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.72f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .size(16.dp)
                     .graphicsLayer { rotationZ = if (showDirection(current) && !descending) 180f else 0f }
@@ -1132,7 +1132,7 @@ fun <T : Enum<T>> PlaylistSortControl(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             shape = RoundedCornerShape(18.dp),
-            containerColor = Color(0xFF1E1F23),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -1140,7 +1140,7 @@ fun <T : Enum<T>> PlaylistSortControl(
                         Text(
                             text = label(option),
                             style = TrackTitleStyle,
-                            color = if (option == current) Color.White else Color.White.copy(alpha = 0.7f),
+                            color = if (option == current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     },
                     trailingIcon = if (option == current && showDirection(option)) {
@@ -1148,7 +1148,7 @@ fun <T : Enum<T>> PlaylistSortControl(
                             Icon(
                                 painter = painterResource(R.drawable.expand_more),
                                 contentDescription = if (descending) "Descending" else "Ascending",
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier
                                     .size(18.dp)
                                     .graphicsLayer { rotationZ = if (descending) 0f else 180f }

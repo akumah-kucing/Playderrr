@@ -54,9 +54,9 @@ import com.playder.ui.screens.setup.onboarding.PageBadge
 import kotlinx.coroutines.launch
 
 /** Opens the editor filled in with the name and picture the profile shows now. */
-fun PopupSheetState.showEditProfileSheet(currentName: String, currentPhoto: Any?) {
+fun PopupSheetState.showEditProfileSheet(currentName: String, currentPhoto: Any?, surface: Color) {
     var sheet: PopupSheetHandle? = null
-    sheet = showWithHandle(fullBleed = true, surface = Onb.Page) {
+    sheet = showWithHandle(fullBleed = true, surface = surface) {
         EditProfileContent(currentName, currentPhoto, onSaved = { sheet?.dismiss() })
     }
 }
