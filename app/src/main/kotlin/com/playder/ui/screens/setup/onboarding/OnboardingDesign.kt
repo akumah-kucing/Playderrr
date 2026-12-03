@@ -32,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -51,19 +52,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.playder.ui.component.AppSwitch
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 
 internal object Onb {
-    val Page = Color(0xFF1C1C1C)
-    val Card = Color(0xFF2C2C2C)
-    val CardPressed = Color(0xFF353535)
-    val Field = Color(0xFF2C2C2C)
-    val Title = Color.White
-    val Subtitle = Color(0xFFBDBDBD)
-    val Muted = Color(0xFF8C8C8C)
-    val Faint = Color(0xFF6A6A6A)
-    val ButtonPrimary = Color(0xFF5E5E5E)
-    val ButtonSecondary = Color(0xFF353535)
-    val Badge = Color(0xFFD9D9D9)
+    val Page: Color @Composable @ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFF1C1C1C) else PlayderTheme.colors.page
+    val Card: Color @Composable @ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFF2C2C2C) else PlayderTheme.colors.surface
+    val CardPressed: Color @Composable @ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFF353535) else PlayderTheme.colors.surfaceRaised
+    val Field: Color @Composable @ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFF2C2C2C) else PlayderTheme.colors.surface
+    val Title: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textPrimary
+    val Subtitle: Color @Composable @ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFFBDBDBD) else PlayderTheme.colors.textSecondary
+    val Muted: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textSecondary
+    val Faint: Color @Composable @ReadOnlyComposable get() = PlayderTheme.colors.textTertiary
+    val ButtonPrimary: Color @Composable @ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFF5E5E5E) else PlayderTheme.colors.actionContainer
+    val ButtonSecondary: Color @Composable @ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFF353535) else PlayderTheme.colors.surfaceRaised
+    val Badge: Color @Composable @ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFFD9D9D9) else PlayderTheme.colors.surfaceRaised
 
     /** wider than this and pages stop growing, centred, so a tablet doesn't get 1000dp lines */
     val MaxContentWidth = 560.dp
@@ -320,4 +322,5 @@ internal fun OnbToggleCard(
 }
 
 /** soft fade at the bottom of scrolling content so it slides under the buttons instead of ending in a hard line */
-internal val BottomFade = Brush.verticalGradient(listOf(Color.Transparent, Onb.Page))
+@Composable
+internal fun bottomFadeBrush() = Brush.verticalGradient(listOf(Color.Transparent, Onb.Page))

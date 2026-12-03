@@ -84,10 +84,11 @@ fun YouTubeLoginScreen(navController: NavController) {
     val context = LocalContext.current
     var pageLoading by remember { mutableStateOf(true) }
 
+    val colors = com.playder.ui.theme.PlayderTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(colors.page)
             .statusBarsPadding()
             .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)),
     ) {
@@ -98,15 +99,15 @@ fun YouTubeLoginScreen(navController: NavController) {
                 .padding(horizontal = 8.dp, vertical = 4.dp),
         ) {
             IconButton(onClick = { navController.navigateUp() }) {
-                Icon(painterResource(R.drawable.arrow_back), contentDescription = androidx.compose.ui.res.stringResource(com.playder.R.string.cd_back), tint = Color.White)
+                Icon(painterResource(R.drawable.arrow_back), contentDescription = androidx.compose.ui.res.stringResource(com.playder.R.string.cd_back), tint = colors.textPrimary)
             }
             Spacer(Modifier.width(4.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("Sign in to YouTube", style = MaterialTheme.typography.titleLarge, color = Color.White)
+                Text("Sign in to YouTube", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
                 Text(
                     "Google's own sign-in page. Playder never sees your password.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = colors.textSecondary,
                 )
             }
         }

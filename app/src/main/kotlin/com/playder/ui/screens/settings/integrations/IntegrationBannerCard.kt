@@ -28,8 +28,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.playder.ui.theme.PlayderTheme
 
-private val CardColor = Color(0xFF232323)
 private val CardHeight = 167.dp
 private val BannerHeight = 110.dp
 
@@ -38,7 +38,7 @@ private val BannerHeight = 110.dp
 internal fun IntegrationPageSubtitle(text: String) {
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.5f),
+        color = PlayderTheme.colors.textSecondary,
         fontSize = 15.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(start = 2.dp, bottom = 18.dp),
@@ -53,12 +53,13 @@ internal fun IntegrationBannerCard(
     onClick: () -> Unit,
     banner: @Composable BoxScope.() -> Unit,
 ) {
+    val cardColor = PlayderTheme.colors.surface
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(CardHeight)
             .clip(RoundedCornerShape(20.dp))
-            .background(CardColor)
+            .background(cardColor)
             .clickable(onClick = onClick),
     ) {
         Box(
@@ -70,7 +71,7 @@ internal fun IntegrationBannerCard(
                 .drawWithCache {
                     val fade = Brush.verticalGradient(
                         0.74f to Color.Transparent,
-                        1f to CardColor,
+                        1f to cardColor,
                     )
                     onDrawWithContent {
                         drawContent()
@@ -95,7 +96,7 @@ internal fun IntegrationBannerCard(
             )
             Text(
                 text = name,
-                color = Color.White,
+                color = PlayderTheme.colors.textPrimary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = 16.dp, top = 22.dp),

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.playder.LocalGridItemSize
 import com.playder.R
 import com.playder.constants.GridItemSize
+import com.playder.ui.theme.PlayderTheme
 import com.playder.ui.theme.InterFontFamily
 import coil3.compose.AsyncImage
 
@@ -96,7 +97,6 @@ private val HomeRankStyle = TextStyle(
     letterSpacing = HomeTracking,
 )
 
-private val SectionLabelColor = Color.White.copy(alpha = 0.69f)
 private val HomeRowShape = RoundedCornerShape(14.dp)
 val HomeRowHeight = 54.dp
 
@@ -172,7 +172,7 @@ fun HomeSectionTitle(
                 Text(
                     text = label,
                     style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.45f),
+                    color = PlayderTheme.colors.textTertiary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -180,7 +180,7 @@ fun HomeSectionTitle(
             Text(
                 text = title,
                 style = HomeLabelStyle,
-                color = SectionLabelColor,
+                color = PlayderTheme.colors.textPrimary.copy(alpha = 0.69f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -197,7 +197,7 @@ private fun SectionChevron() {
     Icon(
         painter = painterResource(R.drawable.ic_chevron_right),
         contentDescription = null,
-        tint = Color.White.copy(alpha = 0.55f),
+        tint = PlayderTheme.colors.textSecondary,
         modifier = Modifier.size(18.dp),
     )
 }
@@ -260,7 +260,7 @@ fun HomeCoverCard(
         Text(
             text = title,
             style = HomeCardTitleStyle,
-            color = Color.White.copy(alpha = 0.92f),
+            color = PlayderTheme.colors.textPrimary.copy(alpha = 0.92f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (circular) TextAlign.Center else TextAlign.Start,
@@ -272,7 +272,7 @@ fun HomeCoverCard(
                 Text(
                     text = subtitle,
                     style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = PlayderTheme.colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -447,7 +447,7 @@ fun HomeTrackRow(
             Text(
                 text = rank.toString(),
                 style = HomeRankStyle,
-                color = Color.White,
+                color = PlayderTheme.colors.textPrimary,
                 maxLines = 1,
                 modifier = Modifier.width(37.dp),
             )
@@ -474,7 +474,7 @@ fun HomeTrackRow(
             Text(
                 text = title,
                 style = HomeCardTitleStyle.copy(fontSize = 15.sp),
-                color = if (isActive) Color.White else Color.White.copy(alpha = 0.92f),
+                color = if (isActive) PlayderTheme.colors.textPrimary else PlayderTheme.colors.textPrimary.copy(alpha = 0.92f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -482,7 +482,7 @@ fun HomeTrackRow(
                 Text(
                     text = subtitle,
                     style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = PlayderTheme.colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -500,12 +500,12 @@ fun HomeTrackRow(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(24.dp)
-                    .background(Color.White.copy(alpha = 0.14f), CircleShape),
+                    .background(PlayderTheme.colors.textPrimary.copy(alpha = 0.10f), CircleShape),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.more_horiz),
                     contentDescription = androidx.compose.ui.res.stringResource(com.playder.R.string.show_more),
-                    tint = Color.White.copy(alpha = 0.85f),
+                    tint = PlayderTheme.colors.textPrimary.copy(alpha = 0.85f),
                     modifier = Modifier.size(17.dp),
                 )
             }

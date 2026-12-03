@@ -323,18 +323,19 @@ private fun PickerCheckbox(checked: Boolean) {
         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
         label = "pickerCheckbox",
     )
+    val colors = com.playder.ui.theme.PlayderTheme.colors
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(18.dp)
             .clip(RoundedCornerShape(5.dp))
             // read in the draw pass, so the tick animating doesn't recompose the row
-            .drawBehind { drawRect(lerp(Color.White.copy(alpha = 0.2f), Color.White, fill)) },
+            .drawBehind { drawRect(lerp(colors.textPrimary.copy(alpha = 0.2f), colors.actionContainer, fill)) },
     ) {
         Icon(
             painter = painterResource(R.drawable.check),
             contentDescription = null,
-            tint = Color.Black,
+            tint = colors.actionContent,
             modifier = Modifier
                 .size(14.dp)
                 .graphicsLayer {

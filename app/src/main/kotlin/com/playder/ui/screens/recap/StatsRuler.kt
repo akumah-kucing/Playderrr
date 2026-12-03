@@ -136,6 +136,8 @@ internal fun StatsRuler(
         if (target != currentCommitted) currentOnSelect(items[target])
     }
 
+    val ink = StatsInk
+    val inkMuted = StatsInkMuted
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -199,7 +201,7 @@ internal fun StatsRuler(
                 val a = (if (open) (if (major) 0.9f else 0.58f) else (if (major) 0.3f else 0.18f)) * edge(x)
                 if (a <= 0.01f) continue
                 drawLine(
-                    Color.White.copy(alpha = a),
+                    ink.copy(alpha = a),
                     Offset(x, cy - h / 2f),
                     Offset(x, cy + h / 2f),
                     strokeWidth = (if (major) 2.dp else 1.3.dp).toPx(),
@@ -214,7 +216,7 @@ internal fun StatsRuler(
             val w = layout.size.width * k
             val h = layout.size.height * k
             val left = max(x0 - w / 2f, 6.dp.toPx())
-            val color = if (open) lerp(StatsInkMuted, StatsInk, near) else lerp(GreyLabel, GreyLabelLit, near)
+            val color = if (open) lerp(inkMuted, ink, near) else lerp(GreyLabel, GreyLabelLit, near)
             val alpha = max(edge(x0), near)
             if (alpha > 0.01f) {
                 translate(left, labelBottom - h) {
@@ -230,7 +232,7 @@ internal fun StatsRuler(
         val lit = items[under] in available
         val hh = HighlightTick.toPx()
         drawLine(
-            if (lit) Color.White else GreyLabelLit,
+            if (lit) ink else GreyLabelLit,
             Offset(anchor, cy - hh / 2f),
             Offset(anchor, cy + hh / 2f),
             strokeWidth = 3.dp.toPx(),

@@ -83,6 +83,8 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
 
     val valueStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, color = LabColors.Secondary)
     val freqStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, color = LabColors.Faint)
+    val faintColor = LabColors.Faint
+    val inkColor = LabColors.Primary
 
     Canvas(
         modifier = Modifier
@@ -170,7 +172,7 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
                     )
                 }
             }
-            drawPath(path, Color.White.copy(alpha = 0.28f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(path, inkColor.copy(alpha = 0.28f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
         }
 
         val trackWidth = 4.dp.toPx()
@@ -178,9 +180,9 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
             val node = nodes[i]
             val cx = colWidth * (c + 0.5f)
             val isActive = c == active
-            val color = if (node.enabled) LabColors.node(i) else LabColors.Faint
+            val color = if (node.enabled) LabColors.node(i) else faintColor
             drawRoundRect(
-                Color.White.copy(alpha = 0.08f),
+                inkColor.copy(alpha = 0.08f),
                 Offset(cx - trackWidth / 2, top), Size(trackWidth, bottom - top), CornerRadius(trackWidth / 2),
             )
             val gy = y(node.gain)
@@ -191,7 +193,7 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
             val thumbW = (if (isActive) 28.dp else 24.dp).toPx()
             val thumbH = (if (isActive) 14.dp else 12.dp).toPx()
             drawRoundRect(
-                Color.White,
+                inkColor,
                 Offset(cx - thumbW / 2, gy - thumbH / 2), Size(thumbW, thumbH), CornerRadius(thumbH / 2),
             )
             val value = measurer.measure(

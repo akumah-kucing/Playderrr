@@ -125,7 +125,7 @@ fun ScrobbleSignInContent(
             val issue = problem
             when {
                 issue != null -> SignInProblem(issue, onRetry = { attempt++ })
-                url == null -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+                url == null -> CircularProgressIndicator(color = com.playder.ui.theme.PlayderTheme.colors.textPrimary, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
                 // a new token needs a new page, not the old one reloaded
                 else -> key(url) {
                     CaptureWebContent(

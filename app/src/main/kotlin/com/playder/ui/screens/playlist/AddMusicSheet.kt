@@ -187,7 +187,7 @@ private fun AddMusicContent(playlistId: String, startInLibrary: Boolean, picks: 
     ) {
         Text(
             text = "Add music",
-            color = Color.White,
+            color = com.playder.ui.theme.PlayderTheme.colors.textPrimary,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.03).em,

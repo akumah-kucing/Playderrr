@@ -140,7 +140,7 @@ fun GeneralSettingsScreen(navController: NavController) {
             fontFamily = InterFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
-            color = Color.White,
+            color = com.playder.ui.theme.PlayderTheme.colors.textPrimary,
             modifier = Modifier.padding(bottom = 10.dp, start = 4.dp)
         )
 

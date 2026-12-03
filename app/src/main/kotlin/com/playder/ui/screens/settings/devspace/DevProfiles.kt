@@ -196,6 +196,7 @@ private fun ProfileHeader(person: DevPerson, scrollState: ScrollState, bannerHei
                 }
                 .background(Color(0xFF4A4A4A)),
         ) {
+            val pageColor = com.playder.ui.theme.PlayderTheme.colors.page
             AsyncImage(
                 model = banner,
                 contentDescription = null,
@@ -204,9 +205,9 @@ private fun ProfileHeader(person: DevPerson, scrollState: ScrollState, bannerHei
                     .fillMaxSize()
                     .drawWithContent {
                         drawContent()
-                        drawRect(Color.Black.copy(alpha = 0.32f))
-                        // melts into the black page so the avatar's lower half sits on one colour
-                        drawRect(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black))
+                        drawRect(Color.Black.copy(alpha = 0.25f))
+                        // melts into the page so the avatar's lower half sits on one colour
+                        drawRect(Brush.verticalGradient(0.55f to Color.Transparent, 1f to pageColor))
                     },
             )
         }

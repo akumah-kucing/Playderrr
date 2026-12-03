@@ -73,23 +73,24 @@ import com.playder.discord.PresenceSettings
 import com.playder.discord.PresenceText
 import com.playder.discord.SpinStyle
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-/** the mock's colours, read straight off it */
+/** the mock's colours, adapting to light/dark while keeping the Discord preview card dark */
 internal object DiscordColors {
-    val Card = Color(0xFF1F1F1F)
-    val ToggleCard = Color(0xFF232323)
-    val Field = Color(0xFF171717)
-    val FieldSelected = Color(0xFF2B2B2B)
+    val Card: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.surface
+    val ToggleCard: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.surfaceRaised
+    val Field: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.surfaceSubtle
+    val FieldSelected: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.surfaceControl
     val Profile = Color(0xFF0D0D0D)
     val Activity = Color(0xFF1E1E1E)
     val Cover = Color(0xFF0C0C0C)
     val Banner = Color(0xFF3C3C3C)
-    val Primary = Color.White
-    val Secondary = Color.White.copy(alpha = 0.55f)
-    val Hint = Color.White.copy(alpha = 0.32f)
-    val Menu = Color(0xFF1E1F23)
+    val Primary: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.textPrimary
+    val Secondary: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.textSecondary
+    val Hint: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.textTertiary
+    val Menu: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = if (PlayderTheme.isDark) Color(0xFF1E1F23) else PlayderTheme.colors.surfaceRaised
     val Blurple = Color(0xFF5865F2)
 }
 
@@ -103,7 +104,7 @@ private const val UnfoldMs = 280
 internal fun DiscordSectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.5f),
+        color = PlayderTheme.colors.textSecondary,
         fontSize = 16.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = modifier.padding(start = 4.dp, top = 22.dp, bottom = 10.dp),
@@ -161,7 +162,7 @@ internal fun DiscordTextField(
             fontSize = 13.sp,
             color = DiscordColors.Primary,
         ),
-        cursorBrush = SolidColor(Color.White),
+        cursorBrush = SolidColor(PlayderTheme.colors.textPrimary),
         modifier = modifier.fillMaxWidth(),
         decorationBox = { inner ->
             Box(
@@ -233,7 +234,7 @@ internal fun <T> DiscordDropdown(
             Icon(
                 painter = painterResource(R.drawable.expand_more),
                 contentDescription = if (open) "Close" else "Open",
-                tint = Color.White,
+                tint = PlayderTheme.colors.textPrimary,
                 modifier = Modifier
                     .size(22.dp)
                     .graphicsLayer { rotationZ = chevronTurn },
@@ -398,7 +399,7 @@ internal fun <T> DiscordSegmented(
                     Modifier
                         .width(1.dp)
                         .height(12.dp)
-                        .background(Color.White.copy(alpha = if (option == selected || options[index - 1] == selected) 0f else 0.25f)),
+                        .background(PlayderTheme.colors.textPrimary.copy(alpha = if (option == selected || options[index - 1] == selected) 0f else 0.25f)),
                 )
             }
             val isSelected = option == selected
@@ -445,6 +446,7 @@ internal fun DiscordStepSlider(
         }
         val fraction = values.indexOf(value).coerceAtLeast(0).toFloat() / lastIndex
         val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = DiscordColors.Secondary)
+        val inkColor = PlayderTheme.colors.textPrimary
 
         Box(
             Modifier
@@ -457,13 +459,13 @@ internal fun DiscordStepSlider(
                     val thickness = 3.dp.toPx()
                     val radius = CornerRadius(thickness / 2)
                     drawRoundRect(
-                        color = Color.White.copy(alpha = 0.18f),
+                        color = inkColor.copy(alpha = 0.18f),
                         topLeft = Offset(0f, y - thickness / 2),
                         size = Size(size.width, thickness),
                         cornerRadius = radius,
                     )
                     drawRoundRect(
-                        color = Color.White,
+                        color = inkColor,
                         topLeft = Offset(0f, y - thickness / 2),
                         size = Size(size.width * fraction.coerceAtLeast(0.02f), thickness),
                         cornerRadius = radius,
@@ -507,7 +509,7 @@ internal fun DiscordPlaceholderCard() {
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp,
-        color = Color.White.copy(alpha = 0.85f),
+        color = PlayderTheme.colors.textPrimary.copy(alpha = 0.85f),
     )
     DiscordCard {
         Text("Placeholder list", color = DiscordColors.Primary, fontSize = 15.sp, fontWeight = FontWeight.Bold)

@@ -65,6 +65,7 @@ import com.playder.ui.screens.search.SearchGlassTopBar
 import com.playder.ui.screens.search.rememberScrollCollapseProgress
 import com.playder.ui.screens.search.searchTopBarHeight
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import com.playder.utils.rememberPreference
 
 private data class SettingsEntry(
@@ -88,6 +89,8 @@ private val SettingsIndex = listOf(
     SettingsEntry("Show sample rate", "Appearance", "appearance_settings", "sample rate khz hz format badge quality"),
     SettingsEntry("Blur", "Appearance", "appearance_settings", "blur glass performance lag strength"),
     SettingsEntry("Animation", "Appearance", "appearance_settings", "element blur animator transition animation"),
+    SettingsEntry("Theme", "Appearance", "appearance_settings", "theme dark light device system mode appearance"),
+    SettingsEntry("Pure black", "Appearance", "appearance_settings", "pure black amoled oled dark mode"),
 
     // Gesture
     SettingsEntry("Gesture", "Gesture", "gesture_settings", "swipe slide song list left right queue library add remove"),
@@ -183,11 +186,9 @@ private val RecommendedOptions = listOf(
     )
 )
 
-private val BubbleColor = Color(0xFF1C1C1E)
-private val IconBgColor = Color(0xFF333338)
-
 @Composable
 fun PlayderSettingsScreen(navController: NavController) {
+    val colors = PlayderTheme.colors
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
     val glassState = remember { GlassState() }
@@ -234,7 +235,7 @@ fun PlayderSettingsScreen(navController: NavController) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(colors.page),
     ) {
         // Scrollable content. glassRoot wraps only this box - never a sibling that also reads
         // glassState to draw the blur, such as SearchGlassTopBar below - or that sibling's draw
@@ -271,7 +272,7 @@ fun PlayderSettingsScreen(navController: NavController) {
                             text = "Nothing matches \"${query.text}\".",
                             fontFamily = InterFontFamily,
                             fontSize = 15.sp,
-                            color = Color.White.copy(alpha = 0.6f),
+                            color = colors.textSecondary,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
                         )
                     } else {
@@ -280,7 +281,7 @@ fun PlayderSettingsScreen(navController: NavController) {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(20.dp))
-                                    .background(BubbleColor)
+                                    .background(colors.surface)
                                     .clickable {
                                         SettingsHighlight.pending = entry.highlightKey
                                         navController.navigate(entry.route)
@@ -292,13 +293,13 @@ fun PlayderSettingsScreen(navController: NavController) {
                                         modifier = Modifier
                                             .size(38.dp)
                                             .clip(CircleShape)
-                                            .background(IconBgColor),
+                                            .background(colors.surfaceControl),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
                                             painter = painterResource(R.drawable.settings),
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = colors.textPrimary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -309,13 +310,13 @@ fun PlayderSettingsScreen(navController: NavController) {
                                             fontFamily = InterFontFamily,
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 16.sp,
-                                            color = Color.White
+                                            color = colors.textPrimary
                                         )
                                         Text(
                                             text = entry.page,
                                             fontFamily = InterFontFamily,
                                             fontSize = 12.sp,
-                                            color = Color.White.copy(alpha = 0.55f)
+                                            color = colors.textSecondary
                                         )
                                     }
                                 }
@@ -338,7 +339,7 @@ fun PlayderSettingsScreen(navController: NavController) {
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
                             .clip(RoundedCornerShape(24.dp))
-                            .background(BubbleColor)
+                            .background(colors.surface)
                             .clickable { recommendedItem.onClick(navController) }
                             .padding(18.dp)
                     ) {
@@ -348,7 +349,7 @@ fun PlayderSettingsScreen(navController: NavController) {
                                 fontFamily = InterFontFamily,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 13.sp,
-                                color = Color.White.copy(alpha = 0.55f)
+                                color = colors.textSecondary
                             )
 
                             Spacer(modifier = Modifier.height(14.dp))
@@ -361,13 +362,13 @@ fun PlayderSettingsScreen(navController: NavController) {
                                     modifier = Modifier
                                         .size(44.dp)
                                         .clip(CircleShape)
-                                        .background(IconBgColor),
+                                        .background(colors.surfaceControl),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         painter = painterResource(recommendedItem.iconRes),
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = colors.textPrimary,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
@@ -380,13 +381,13 @@ fun PlayderSettingsScreen(navController: NavController) {
                                         fontFamily = InterFontFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 16.sp,
-                                        color = Color.White
+                                        color = colors.textPrimary
                                     )
                                     Text(
                                         text = recommendedItem.breadcrumb,
                                         fontFamily = InterFontFamily,
                                         fontSize = 13.sp,
-                                        color = Color.White.copy(alpha = 0.55f)
+                                        color = colors.textSecondary
                                     )
                                 }
                             }
@@ -401,7 +402,7 @@ fun PlayderSettingsScreen(navController: NavController) {
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
                             .height(0.8.dp)
-                            .background(Color.White.copy(alpha = 0.1f))
+                            .background(colors.divider)
                     )
 
                     Spacer(modifier = Modifier.height(18.dp))
@@ -479,13 +480,13 @@ fun PlayderSettingsScreen(navController: NavController) {
         SearchGlassTopBar(
             glassState = glassState,
             progressProvider = { collapseProgress },
-            pureBlack = true,
+            pureBlack = colors.pureBlack,
             title = "Playder",
             titleContent = {
                 Icon(
                     painter = painterResource(R.drawable.ic_playder_mark),
                     contentDescription = "Playder",
-                    tint = Color.White,
+                    tint = colors.textPrimary,
                     modifier = Modifier.size(32.dp),
                 )
             },
@@ -511,7 +512,7 @@ fun PlayderSettingsScreen(navController: NavController) {
                         Icon(
                             painter = painterResource(R.drawable.close),
                             contentDescription = androidx.compose.ui.res.stringResource(com.playder.R.string.clear),
-                            tint = Color.White.copy(alpha = 0.7f),
+                            tint = colors.textSecondary,
                             modifier = Modifier
                                 .size(20.dp)
                                 .clip(CircleShape)
@@ -532,12 +533,13 @@ internal fun CategoryBubble(
     iconRes: Int,
     onClick: () -> Unit,
 ) {
+    val colors = PlayderTheme.colors
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(64.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(BubbleColor)
+            .background(colors.surface)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.CenterStart
@@ -550,13 +552,13 @@ internal fun CategoryBubble(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(IconBgColor),
+                    .background(colors.surfaceControl),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(iconRes),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = colors.textPrimary,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -566,7 +568,7 @@ internal fun CategoryBubble(
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 17.sp,
-                color = Color.White,
+                color = colors.textPrimary,
             )
         }
     }

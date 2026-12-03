@@ -59,11 +59,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.playder.ui.component.pressBounce
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import kotlin.math.roundToInt
 
-internal val StorageCard = Color(0xFF1C1C1E)
-internal val StorageTrack = Color(0xFF3A3A3C)
-internal val StorageMuted = Color(0xFF8E8E93)
+internal val StorageCard: Color @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.surface
+internal val StorageTrack: Color @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.surfaceElevated
+internal val StorageMuted: Color @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = PlayderTheme.colors.textSecondary
 internal val StorageDanger = Color(0xFFF07A70)
 
 internal val PlayderGreen = Color(0xFF86EF7F)
@@ -74,10 +75,11 @@ internal val AppDataBlue = Color(0xFF6878F0)
 
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
+@Composable
 internal fun storageText(
     size: Float,
     weight: FontWeight = FontWeight.Bold,
-    color: Color = Color.White,
+    color: Color = PlayderTheme.colors.textPrimary,
     tracking: Float = -0.5f,
 ) = TextStyle(fontFamily = InterFontFamily, fontWeight = weight, fontSize = size.sp, letterSpacing = tracking.sp, color = color)
 
@@ -202,6 +204,8 @@ internal fun StepSlider(
         }
     }
 
+    val trackColor = StorageTrack
+    val inkColor = PlayderTheme.colors.textPrimary
     Box(
         modifier
             .fillMaxWidth()
@@ -225,14 +229,14 @@ internal fun StepSlider(
                 val y = size.height / 2f
                 val f = if (dragFraction >= 0f) dragFraction else settled
                 val x = knob + f * (size.width - knob * 2)
-                drawRoundRect(StorageTrack, Offset(0f, y - track / 2), Size(size.width, track), CornerRadius(track))
-                drawRoundRect(Color.White, Offset(0f, y - track / 2), Size(x, track), CornerRadius(track))
+                drawRoundRect(trackColor, Offset(0f, y - track / 2), Size(size.width, track), CornerRadius(track))
+                drawRoundRect(inkColor, Offset(0f, y - track / 2), Size(x, track), CornerRadius(track))
                 // small marks for each step, so it reads as stops rather than a smooth range
                 for (i in steps.indices) {
                     val sx = knob + i / last * (size.width - knob * 2)
-                    drawCircle(Color.White.copy(alpha = if (sx <= x) 0.9f else 0.3f), radius = 1.5.dp.toPx(), center = Offset(sx, y))
+                    drawCircle(inkColor.copy(alpha = if (sx <= x) 0.9f else 0.3f), radius = 1.5.dp.toPx(), center = Offset(sx, y))
                 }
-                drawCircle(Color.White, radius = knob, center = Offset(x, y))
+                drawCircle(inkColor, radius = knob, center = Offset(x, y))
             },
     )
 }
@@ -263,7 +267,7 @@ internal fun StorageActionButton(
     ) {
         Text(
             label,
-            style = storageText(15f, FontWeight.SemiBold, if (danger) StorageDanger else Color.White, -0.4f),
+            style = storageText(15f, FontWeight.SemiBold, if (danger) StorageDanger else PlayderTheme.colors.textPrimary, -0.4f),
             textAlign = TextAlign.Center,
         )
         if (detail != null) {

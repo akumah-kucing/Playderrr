@@ -207,7 +207,7 @@ fun CaptureWebView(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(com.playder.ui.theme.PlayderTheme.colors.page)
             .statusBarsPadding()
             .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)),
     ) {
@@ -417,6 +417,7 @@ fun CaptureWebContent(
 
 @Composable
 fun WebLoginHeader(title: String, subtitle: String, onBack: () -> Unit) {
+    val colors = com.playder.ui.theme.PlayderTheme.colors
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -424,12 +425,12 @@ fun WebLoginHeader(title: String, subtitle: String, onBack: () -> Unit) {
             .padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
         IconButton(onClick = onBack) {
-            Icon(painterResource(R.drawable.arrow_back), contentDescription = androidx.compose.ui.res.stringResource(com.playder.R.string.cd_back), tint = Color.White)
+            Icon(painterResource(R.drawable.arrow_back), contentDescription = androidx.compose.ui.res.stringResource(com.playder.R.string.cd_back), tint = colors.textPrimary)
         }
         Spacer(Modifier.width(4.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.6f))
+            Text(title, style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
         }
     }
 }

@@ -201,7 +201,7 @@ private fun AccountButton(
     ) {
         Text(
             text = text,
-            color = if (action != null) Color.White else DiscordColors.Secondary,
+            color = if (action != null) com.playder.ui.theme.PlayderTheme.colors.textPrimary else DiscordColors.Secondary,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
         )

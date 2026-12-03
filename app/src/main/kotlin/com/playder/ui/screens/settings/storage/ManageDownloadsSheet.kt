@@ -169,7 +169,7 @@ private fun ManageDownloadsContent(viewModel: StorageViewModel, picks: DownloadP
             style = storageText(12f, FontWeight.Medium, StorageMuted, 0f),
             modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 10.dp),
         )
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(com.playder.ui.theme.PlayderTheme.colors.divider))
 
         LazyColumn(
             contentPadding = PaddingValues(top = 14.dp, bottom = 12.dp),
@@ -228,13 +228,14 @@ private fun LazyListScope.shelf(
                 SheetLabel(title)
                 if (subtitle != null) Text(subtitle, style = storageText(12f, FontWeight.Medium, StorageMuted, -0.1f))
             }
+            val colors = com.playder.ui.theme.PlayderTheme.colors
             // a whole shelf in one go: it's what the suggestion is for
             Text(
                 if (allPicked) "Unpick" else "Pick all",
-                style = storageText(12f, FontWeight.SemiBold, Color.White, -0.2f),
+                style = storageText(12f, FontWeight.SemiBold, colors.textPrimary, -0.2f),
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.14f))
+                    .background(colors.textPrimary.copy(alpha = 0.10f))
                     .clickable {
                         val ids = songs.map { it.song.id }
                         if (allPicked) picks.ids.removeAll(ids) else ids.filterNot { it in picks.ids }.forEach(picks.ids::add)
@@ -271,7 +272,7 @@ private fun SortSwitch(sort: DownloadSort, onNext: () -> Unit) {
             transitionSpec = { (slideInVertically { it } + fadeIn()).togetherWith(slideOutVertically { -it } + fadeOut()) },
             label = "downloadSort",
         ) { shown ->
-            Text("${shown.label} ›", style = storageText(12f, FontWeight.SemiBold, Color.White.copy(alpha = 0.8f), 0f))
+            Text("${shown.label} ›", style = storageText(12f, FontWeight.SemiBold, com.playder.ui.theme.PlayderTheme.colors.textPrimary.copy(alpha = 0.8f), 0f))
         }
     }
 }
@@ -284,7 +285,7 @@ private fun DownloadRow(download: DownloadedSong, picked: Boolean, picking: Bool
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(if (picked) Color.White.copy(alpha = 0.07f) else Color.Transparent)
+            .background(if (picked) com.playder.ui.theme.PlayderTheme.colors.textPrimary.copy(alpha = 0.07f) else Color.Transparent)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onToggle)
             .padding(horizontal = 4.dp, vertical = 6.dp),
     ) {

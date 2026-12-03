@@ -89,7 +89,8 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
     }
     val glassState = remember { GlassState() }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    val pageColor = com.playder.ui.theme.PlayderTheme.colors.page
+    Box(Modifier.fillMaxSize().background(pageColor)) {
         // glassRoot wraps the content only, the glass bar is a sibling or it crashes (see docs/notes/settings.md)
         Box(
             Modifier
@@ -130,7 +131,7 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
                 ProgressiveGlassBackground(
                     state = glassState,
                     maxBlurRadius = { 50f * barP },
-                    foundationColor = Color.Black.copy(alpha = 0.5f),
+                    foundationColor = pageColor.copy(alpha = 0.5f),
                     direction = BlurDirection.BottomToTop,
                     steps = 3,
                     modifier = Modifier.fillMaxSize(),
@@ -139,7 +140,7 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.7f), Color.Transparent))),
+                    .background(Brush.verticalGradient(listOf(pageColor, pageColor.copy(alpha = 0.7f), Color.Transparent))),
             )
         }
 

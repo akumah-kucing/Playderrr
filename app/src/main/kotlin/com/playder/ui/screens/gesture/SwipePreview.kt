@@ -145,13 +145,14 @@ private fun SampleRow(modifier: Modifier = Modifier) {
             }
             .padding(horizontal = SlabInset + 10.dp),
     ) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha = 0.14f)))
+    val ink = com.playder.ui.theme.PlayderTheme.colors.textPrimary
+    Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp)).background(ink.copy(alpha = 0.14f)))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Box(Modifier.fillMaxWidth(0.55f).height(8.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)))
-            Box(Modifier.fillMaxWidth(0.32f).height(8.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.13f)))
+            Box(Modifier.fillMaxWidth(0.55f).height(8.dp).clip(CircleShape).background(ink.copy(alpha = 0.22f)))
+            Box(Modifier.fillMaxWidth(0.32f).height(8.dp).clip(CircleShape).background(ink.copy(alpha = 0.13f)))
         }
         Spacer(Modifier.width(12.dp))
-        Box(Modifier.size(26.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.5f)))
+        Box(Modifier.size(26.dp).clip(CircleShape).background(ink.copy(alpha = 0.5f)))
     }
 }

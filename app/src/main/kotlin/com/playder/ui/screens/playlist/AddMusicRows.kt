@@ -95,10 +95,11 @@ internal fun PickRow(
                 .background(MenuRowSurface),
         )
         Spacer(Modifier.width(13.dp))
+        val colors = com.playder.ui.theme.PlayderTheme.colors
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = colors.textPrimary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -106,7 +107,7 @@ internal fun PickRow(
             )
             Text(
                 text = if (inPlaylist) "In this playlist · $artists" else artists,
-                color = Color.White.copy(alpha = 0.55f),
+                color = colors.textSecondary,
                 fontSize = 12.5.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -123,18 +124,19 @@ private fun PickBox(checked: Boolean) {
         animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
         label = "pickBox",
     )
+    val colors = com.playder.ui.theme.PlayderTheme.colors
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(18.dp)
             .clip(RoundedCornerShape(5.dp))
             // Read in the draw pass, so the tick animating doesn't recompose the row.
-            .drawBehind { drawRect(lerp(Color.White.copy(alpha = 0.2f), Color.White, fill)) },
+            .drawBehind { drawRect(lerp(colors.textPrimary.copy(alpha = 0.2f), colors.actionContainer, fill)) },
     ) {
         Icon(
             painter = painterResource(R.drawable.check),
             contentDescription = null,
-            tint = Color.Black,
+            tint = colors.actionContent,
             modifier = Modifier
                 .size(14.dp)
                 .graphicsLayer {
@@ -149,12 +151,13 @@ private fun PickBox(checked: Boolean) {
 /** One of the two chips under the search: white when it's the list being shown, grey otherwise. */
 @Composable
 internal fun AddMusicChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = com.playder.ui.theme.PlayderTheme.colors
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .heightIn(min = 32.dp)
             .clip(RoundedCornerShape(percent = 50))
-            .background(if (selected) Color.White else MenuRowSurface)
+            .background(if (selected) colors.actionContainer else MenuRowSurface)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -164,7 +167,7 @@ internal fun AddMusicChip(text: String, selected: Boolean, onClick: () -> Unit) 
     ) {
         Text(
             text = text,
-            color = if (selected) Color.Black else Color.White,
+            color = if (selected) colors.actionContent else colors.textPrimary,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -198,7 +201,7 @@ internal fun PickRowBones(rows: Int = 6) {
 internal fun SheetNote(text: String) {
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.55f),
+        color = com.playder.ui.theme.PlayderTheme.colors.textSecondary,
         fontSize = 14.sp,
         textAlign = TextAlign.Center,
         modifier = Modifier

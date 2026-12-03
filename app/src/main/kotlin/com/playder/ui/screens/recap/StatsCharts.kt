@@ -66,20 +66,41 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-internal val StatsAccent = Color(0xFF88FF76)
-internal val StatsInk = Color.White
-internal val StatsInkSecondary = Color(0xFFB8B8B8)
-internal val StatsInkMuted = Color(0xFF7A7A7A)
-private val Grid = Color(0xFF242424)
-private val BarRest = Color(0xFF3A3A3A)
-private val TooltipBg = Color(0xFF2C2C2C)
+internal val StatsAccent: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = if (com.playder.ui.theme.PlayderTheme.isDark) Color(0xFF88FF76) else Color(0xFF2E7D32)
+internal val StatsInk: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = com.playder.ui.theme.PlayderTheme.colors.textPrimary
+internal val StatsInkSecondary: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = com.playder.ui.theme.PlayderTheme.colors.textSecondary
+internal val StatsInkMuted: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = com.playder.ui.theme.PlayderTheme.colors.textTertiary
+private val Grid: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = com.playder.ui.theme.PlayderTheme.colors.divider
+private val BarRest: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = com.playder.ui.theme.PlayderTheme.colors.surfaceControl
+private val TooltipBg: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = com.playder.ui.theme.PlayderTheme.colors.surfaceElevated
 
 /** Categorical order for genres on the dark card (validated: CVD ΔE ≥ 8.4, normal ≥ 19.3 adjacent). */
 internal val GenreColors = listOf(Color(0xFF3987E5), Color(0xFFD95926), Color(0xFF199E70), Color(0xFFC98500), Color(0xFFD55181))
 internal val GenreOther = Color(0xFF5A5A5A)
 
-private val AxisStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 11.sp, color = StatsInkMuted)
-private val TipStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = StatsInk)
+private val AxisStyle = TextStyle(fontFamily = InterFontFamily, fontSize = 11.sp)
+private val TipStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
 
 /** "3h 05m" for a tooltip, "45m" when under an hour. */
 internal fun shortDuration(ms: Long): String {
@@ -110,6 +131,13 @@ internal fun ListeningLine(
     val grow = rememberGrowIn(values)
     var touched by remember(values) { mutableIntStateOf(-1) }
     val peak = values.indices.maxByOrNull { values[it] } ?: -1
+    val gridColor = Grid
+    val accentColor = StatsAccent
+    val mutedColor = StatsInkMuted
+    val cardSurface = com.playder.ui.theme.PlayderTheme.colors.surface
+    val tooltipBg = TooltipBg
+    val axisStyle = AxisStyle.copy(color = mutedColor)
+    val tipStyle = TipStyle.copy(color = StatsInk)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -124,9 +152,9 @@ internal fun ListeningLine(
         fun pt(i: Int) = Offset(i * step, bottom - (values[i] / maxV) * (bottom - top))
 
         // recessive grid: baseline and half
-        drawLine(Grid, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
-        drawLine(Grid, Offset(0f, (top + bottom) / 2f), Offset(size.width, (top + bottom) / 2f), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
-        drawAxisText(measurer, shortDuration(maxV.toLong()), Offset(0f, top - 16.dp.toPx()))
+        drawLine(gridColor, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
+        drawLine(gridColor, Offset(0f, (top + bottom) / 2f), Offset(size.width, (top + bottom) / 2f), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
+        drawAxisText(measurer, axisStyle, shortDuration(maxV.toLong()), Offset(0f, top - 16.dp.toPx()))
 
         val line = Path()
         val area = Path()
@@ -148,21 +176,21 @@ internal fun ListeningLine(
         area.close()
 
         clipRect(right = size.width * grow.value) {
-            drawPath(area, Brush.verticalGradient(listOf(StatsAccent.copy(alpha = 0.22f), StatsAccent.copy(alpha = 0f)), startY = top, endY = bottom))
-            drawPath(line, StatsAccent, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(area, Brush.verticalGradient(listOf(accentColor.copy(alpha = 0.22f), accentColor.copy(alpha = 0f)), startY = top, endY = bottom))
+            drawPath(line, accentColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
 
         values.indices.forEach { i ->
-            labelAt(i)?.let { drawAxisText(measurer, it, Offset(i * step, bottom + 4.dp.toPx()), center = true) }
+            labelAt(i)?.let { drawAxisText(measurer, axisStyle, it, Offset(i * step, bottom + 4.dp.toPx()), center = true) }
         }
 
         val shown = if (touched in values.indices) touched else peak
         if (shown in values.indices && grow.value > 0.98f) {
             val p = pt(shown)
-            if (touched >= 0) drawLine(StatsInkMuted, Offset(p.x, top), Offset(p.x, bottom), strokeWidth = 1.dp.toPx())
-            drawCircle(Color(0xFF0F0F0F), radius = 6.dp.toPx(), center = p)
-            drawCircle(StatsAccent, radius = 4.dp.toPx(), center = p)
-            drawTooltip(measurer, "${nameOf(shown)} · ${shortDuration(values[shown])}", p)
+            if (touched >= 0) drawLine(mutedColor, Offset(p.x, top), Offset(p.x, bottom), strokeWidth = 1.dp.toPx())
+            drawCircle(cardSurface, radius = 6.dp.toPx(), center = p)
+            drawCircle(accentColor, radius = 4.dp.toPx(), center = p)
+            drawTooltip(measurer, tipStyle, tooltipBg, "${nameOf(shown)} · ${shortDuration(values[shown])}", p)
         }
     }
 }
@@ -174,6 +202,12 @@ internal fun WeekdayBars(values: List<Long>, labels: List<String>, modifier: Mod
     val grow = rememberGrowIn(values)
     var touched by remember(values) { mutableIntStateOf(-1) }
     val peak = values.indices.maxByOrNull { values[it] } ?: -1
+    val gridColor = Grid
+    val accentColor = StatsAccent
+    val barRest = BarRest
+    val tooltipBg = TooltipBg
+    val axisStyle = AxisStyle.copy(color = StatsInkMuted)
+    val tipStyle = TipStyle.copy(color = StatsInk)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -187,22 +221,22 @@ internal fun WeekdayBars(values: List<Long>, labels: List<String>, modifier: Mod
         val slot = size.width / values.size
         val barW = min(slot * 0.46f, 22.dp.toPx())
         val r = CornerRadius(4.dp.toPx())
-        drawLine(Grid, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
+        drawLine(gridColor, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
         values.forEachIndexed { i, v ->
             val h = (v / maxV) * (bottom - top) * grow.value
             val x = slot * i + (slot - barW) / 2f
-            val color = if (i == peak) StatsAccent else BarRest
+            val color = if (i == peak) accentColor else barRest
             if (h > 0.5f) {
                 // rounded only at the data end; the base sits square on the baseline
                 drawRoundRect(color, Offset(x, bottom - h), Size(barW, h), r)
                 drawRect(color, Offset(x, bottom - min(h, r.y)), Size(barW, min(h, r.y)))
             }
-            drawAxisText(measurer, labels[i], Offset(slot * i + slot / 2f, bottom + 4.dp.toPx()), center = true)
+            drawAxisText(measurer, axisStyle, labels[i], Offset(slot * i + slot / 2f, bottom + 4.dp.toPx()), center = true)
         }
         val shown = if (touched in values.indices) touched else peak
         if (shown in values.indices && grow.value > 0.98f) {
             val h = (values[shown] / maxV) * (bottom - top)
-            drawTooltip(measurer, shortDuration(values[shown]), Offset(slot * shown + slot / 2f, bottom - h))
+            drawTooltip(measurer, tipStyle, tooltipBg, shortDuration(values[shown]), Offset(slot * shown + slot / 2f, bottom - h))
         }
     }
 }
@@ -264,8 +298,8 @@ internal fun RankList(
                         model = row.image?.resize(160, 160),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        placeholder = ColorPainter(Color(0xFF2A2A2A)),
-                        error = ColorPainter(Color(0xFF2A2A2A)),
+                        placeholder = ColorPainter(com.playder.ui.theme.PlayderTheme.colors.surfaceControl),
+                        error = ColorPainter(com.playder.ui.theme.PlayderTheme.colors.surfaceControl),
                         modifier = Modifier
                             .size(40.dp)
                             .clip(if (circle) CircleShape else RoundedCornerShape(8.dp)),
@@ -321,21 +355,21 @@ internal class RankRow(
 
 // --- drawing helpers -------------------------------------------------------------------------
 
-private fun DrawScope.drawAxisText(measurer: TextMeasurer, text: String, at: Offset, center: Boolean = false) {
-    val layout = measurer.measure(text, AxisStyle, softWrap = false, maxLines = 1)
+private fun DrawScope.drawAxisText(measurer: TextMeasurer, style: TextStyle, text: String, at: Offset, center: Boolean = false) {
+    val layout = measurer.measure(text, style, softWrap = false, maxLines = 1)
     val x = if (center) (at.x - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width) else at.x
     drawText(layout, topLeft = Offset(x, at.y))
 }
 
-private fun DrawScope.drawTooltip(measurer: TextMeasurer, text: String, anchor: Offset) {
-    val layout = measurer.measure(text, TipStyle, softWrap = false, maxLines = 1)
+private fun DrawScope.drawTooltip(measurer: TextMeasurer, style: TextStyle, bgColor: Color, text: String, anchor: Offset) {
+    val layout = measurer.measure(text, style, softWrap = false, maxLines = 1)
     val padH = 8.dp.toPx()
     val padV = 4.dp.toPx()
     val w = layout.size.width + padH * 2
     val h = layout.size.height + padV * 2
     val x = (anchor.x - w / 2f).coerceIn(0f, size.width - w)
     val y = (anchor.y - h - 8.dp.toPx()).coerceAtLeast(0f)
-    drawRoundRect(TooltipBg, Offset(x, y), Size(w, h), CornerRadius(h / 2f))
+    drawRoundRect(bgColor, Offset(x, y), Size(w, h), CornerRadius(h / 2f))
     drawText(layout, topLeft = Offset(x + padH, y + padV))
 }
 

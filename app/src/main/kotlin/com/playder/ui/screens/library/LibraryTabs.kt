@@ -61,17 +61,18 @@ fun LibraryTabChips(
     onSelect: (LibraryTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = com.playder.ui.theme.PlayderTheme.colors
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(percent = 50))
-            .background(ChipTrack)
+            .background(colors.surface)
             .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         LibraryTab.entries.forEach { tab ->
             val isSelected = tab == selected
             val background by animateColorAsState(
-                targetValue = if (isSelected) ChipSelected else Chip,
+                targetValue = if (isSelected) colors.surfaceControl else colors.surfaceElevated,
                 animationSpec = tween(220),
                 label = "libraryTabChip",
             )
@@ -121,7 +122,7 @@ fun LibraryManagePill(text: String, onClick: () -> Unit, modifier: Modifier = Mo
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .clip(RoundedCornerShape(percent = 50))
-                .background(Color(0xFF2E2E31))
+                .background(com.playder.ui.theme.PlayderTheme.colors.surfaceControl)
                 .clickable(role = Role.Button, onClick = onClick)
                 .heightIn(min = 30.dp)
                 .padding(horizontal = 18.dp, vertical = 6.dp),
