@@ -65,6 +65,7 @@ import coil3.compose.AsyncImage
 import com.playder.R
 import com.playder.ui.component.BlurEffectCache
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import com.playder.ui.utils.resize
 import java.time.DayOfWeek
 import java.time.LocalDateTime
@@ -79,6 +80,7 @@ import kotlin.math.sin
 // ---------------------------------------------------------------------------------------------
 // Shared bits
 
+@Composable
 internal fun recapBold(size: Float, lineHeight: Float = size * 1.1f, tracking: Float = -0.035f * size, weight: FontWeight = FontWeight.Bold) =
     TextStyle(
         fontFamily = InterFontFamily,
@@ -86,10 +88,15 @@ internal fun recapBold(size: Float, lineHeight: Float = size * 1.1f, tracking: F
         fontSize = size.sp,
         lineHeight = lineHeight.sp,
         letterSpacing = tracking.sp,
-        color = Color.White,
+        color = PlayderTheme.colors.textPrimary,
     )
 
-private val MonoHint = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 20.sp, color = Color.White)
+@Composable
+private fun monoHint() = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontSize = 20.sp,
+    color = PlayderTheme.colors.textPrimary,
+)
 
 private fun Modifier.at(x: Float, y: Float): Modifier = offset { IntOffset(x.roundToInt(), y.roundToInt()) }
 
@@ -225,7 +232,7 @@ private fun JourneyPage(s: StoryState, data: RecapStoryData, time: RecapTime) {
     val hintY = geo.height - geo.dp(144f)
     Text(
         stringResource(R.string.loc_recap_tap),
-        style = MonoHint,
+        style = monoHint(),
         modifier = Modifier
             .at(geo.dp(52f), hintY - geo.dp(13f))
             .graphicsLayer {
@@ -491,7 +498,7 @@ private fun ArtistReveal(s: StoryState, hero: RecapArtist, anim: PageAnim, cx: F
         Text(stringResource(R.string.loc_recap_recognize_artist), style = recapBold(34f, lineHeight = 37f), modifier = Modifier.lineMotion(anim, 0, n, enterFromDp = 90f, drag = drag))
         Text(
             stringResource(R.string.loc_recap_favorite_this_month),
-            style = recapBold(26f, lineHeight = 28f).copy(color = Color.White.copy(alpha = 0.72f)),
+            style = recapBold(26f, lineHeight = 28f).copy(color = PlayderTheme.colors.textSecondary),
             modifier = Modifier.padding(top = 4.dp).lineMotion(anim, 1, n, enterFromDp = 90f, drag = drag),
         )
     }
@@ -754,7 +761,7 @@ private fun SongReveal(s: StoryState, hero: RecapSong, anim: PageAnim, coverCx: 
         }
         Text(
             stringResource(R.string.loc_recap_favorite_song),
-            style = recapBold(26f, lineHeight = 28f).copy(color = Color.White.copy(alpha = 0.72f)),
+            style = recapBold(26f, lineHeight = 28f).copy(color = PlayderTheme.colors.textSecondary),
             modifier = Modifier.padding(top = 2.dp).lineMotion(anim, 3, n, drag = drag),
         )
     }
@@ -903,7 +910,7 @@ private fun EndPage(s: StoryState, data: RecapStoryData, time: RecapTime) {
     val cardBottom = geo.top + geo.dp(175f) + (geo.width - 2 * geo.inset) / com.playder.ui.screens.setup.onboarding.IdCardAspect
     Text(
         stringResource(R.string.loc_recap_there_you_go),
-        style = recapBold(34f).copy(color = Color.White.copy(alpha = 0.72f)),
+        style = recapBold(34f).copy(color = PlayderTheme.colors.textSecondary),
         modifier = Modifier.at(geo.inset, geo.top + geo.dp(112f)).lineMotion(anim, 0, 4, exitToDp = 0f),
     )
     Text(
@@ -913,7 +920,7 @@ private fun EndPage(s: StoryState, data: RecapStoryData, time: RecapTime) {
     )
     Text(
         stringResource(R.string.loc_recap_tap_finish),
-        style = MonoHint,
+        style = monoHint(),
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()

@@ -68,13 +68,13 @@ import com.playder.R
 import com.playder.ui.component.damageBoundary
 import com.playder.ui.component.pressBounce
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import com.playder.utils.rememberEnumPreference
 import com.playder.utils.rememberPreference
 import com.playder.viewmodels.AudioLabViewModel
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val HubCard = Color(0xFF222225)
 private val Sketch = Color(0xFF6A6A70)
 
 @Composable
@@ -228,6 +228,7 @@ private fun BigHubCard(
     modifier: Modifier = Modifier,
     sketch: @Composable BoxScope.() -> Unit,
 ) {
+    val colors = PlayderTheme.colors
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
@@ -236,7 +237,7 @@ private fun BigHubCard(
             .heightIn(min = 128.dp)
             .pressBounce(interaction, pressedScale = 0.97f)
             .clip(RoundedCornerShape(26.dp))
-            .background(HubCard)
+            .background(colors.surfaceElevated)
             .clickable(interaction, null, onClick = onClick)
             .damageBoundary(),
     ) {
@@ -247,7 +248,7 @@ private fun BigHubCard(
             Text(
                 title,
                 fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp,
-                letterSpacing = (-0.03).em, color = Color.White,
+                letterSpacing = (-0.03).em, color = colors.textPrimary,
             )
         }
     }
@@ -262,6 +263,7 @@ private fun SmallHubCard(
     modifier: Modifier = Modifier,
     sketch: @Composable BoxScope.() -> Unit,
 ) {
+    val colors = PlayderTheme.colors
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
@@ -269,17 +271,17 @@ private fun SmallHubCard(
             .heightIn(min = 60.dp)
             .pressBounce(interaction, pressedScale = 0.97f)
             .clip(RoundedCornerShape(20.dp))
-            .background(HubCard)
+            .background(colors.surfaceElevated)
             .clickable(interaction, null, onClick = onClick)
             .damageBoundary(),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.matchParentSize()) { sketch() }
         Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp).fillMaxWidth(0.62f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
+            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = colors.textPrimary)
             Text(
                 status.uppercase(),
-                fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = Color(0xFF8A8A8E),
+                fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = colors.textSecondary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -288,6 +290,7 @@ private fun SmallHubCard(
 
 @Composable
 private fun StatusLine(status: String, on: Boolean, modifier: Modifier = Modifier) {
+    val textColor = PlayderTheme.colors.textSecondary
     val dot by androidx.compose.animation.animateColorAsState(
         if (on) Color(0xFF8BE07A) else Color(0xFF5C5C63), tween(300), label = "dot",
     )
@@ -296,7 +299,7 @@ private fun StatusLine(status: String, on: Boolean, modifier: Modifier = Modifie
         Spacer(Modifier.width(8.dp))
         Text(
             status,
-            fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = Color(0xFF8A8A8E),
+            fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = textColor,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -313,6 +316,7 @@ private fun sketchTime(moving: () -> Boolean = { true }): androidx.compose.runti
 /** three sliders on a tilted panel, set to your curve's lows, mids and highs */
 @Composable
 private fun BoxScope.EqualizerSketch(eq: EqSettings) {
+    val colors = PlayderTheme.colors
     fun band(from: Double, to: Double): Float {
         if (!eq.enabled) return 0f
         val inBand = eq.nodes.filter { it.enabled && it.frequency >= from && it.frequency < to }
@@ -338,8 +342,8 @@ private fun BoxScope.EqualizerSketch(eq: EqSettings) {
                 drawLine(Sketch, Offset(x, top), Offset(x, bottom), 4.dp.toPx(), StrokeCap.Round)
                 val bob = level.punch * 4.dp.toPx() * sin(t * 9f + i * 2f)
                 val y = (top + bottom) / 2 - (gain / 12f) * (bottom - top) / 2 + bob
-                drawCircle(HubCard, 11.dp.toPx(), Offset(x, y))
-                drawCircle(if (eq.enabled) Color(0xFF9A9AA0) else Sketch, 11.dp.toPx(), Offset(x, y), style = Stroke(4.dp.toPx()))
+                drawCircle(colors.surface, 11.dp.toPx(), Offset(x, y))
+                drawCircle(if (eq.enabled) colors.textSecondary else Sketch, 11.dp.toPx(), Offset(x, y), style = Stroke(4.dp.toPx()))
             }
         }
     }

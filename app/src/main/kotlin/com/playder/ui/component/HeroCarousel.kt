@@ -120,6 +120,7 @@ import com.playder.ui.player.CanvasArtworkPlaybackCache
 import com.playder.ui.player.CanvasArtworkPlayer
 import com.playder.ui.player.normalizeCanvasArtistName
 import com.playder.ui.player.normalizeCanvasSongTitle
+import com.playder.ui.theme.PlayderTheme
 import com.playder.ui.utils.resize
 import com.playder.utils.rememberPreference
 import com.playder.viewmodels.DailyDiscoverItem
@@ -165,10 +166,6 @@ private val HeroSectionTuck = 7.dp
 private val HeroSlideEasing = CubicBezierEasing(0.32f, 0f, 0.15f, 1f)
 private const val HeroSlideMillis = 1150
 private const val HeroAdvanceMillis = 5500L
-private val HeroPillContent = Color(0xFF2F2F2F)
-private val HeroPillFill = Color.White.copy(alpha = 0.64f)
-private val HeroLabelColor = Color.White.copy(alpha = 0.69f)
-
 // once the hero starts scrolling away its video holds still and the carousel stops turning, so
 // the scroll's blur only ever sees a still frame
 private const val HeroStillFrom = 0.08f
@@ -988,13 +985,15 @@ private fun BoxScope.HeroBlurBand(
 }
 
 /**
- * the Figma dim (the cover sits at 64% on black) and the top and bottom gradients, as one gradient.
+ * the Figma dim and the top and bottom gradients, as one gradient. In light mode the lower fade
+ * ends on the page surface so the banner flows into the content below.
  * black at a over black at b is black at 1 - (1 - a)(1 - b), and that's linear in each, so folding
  * the dim into the gradients' stops gives the same picture: one pass over the hero instead of three
  * (it's under every frame of the hero's video, the scroll-away and the switch)
  */
 @Composable
 private fun BoxScope.HeroScrims() {
+    val colors = PlayderTheme.colors
     Box(
         modifier = Modifier
             .matchParentSize()
@@ -1002,17 +1001,31 @@ private fun BoxScope.HeroScrims() {
                 val topEnd = 0.463f
                 val bottomStart = 0.533f
                 val bottomEnd = 0.989f
-                val scrim = Brush.verticalGradient(
-                    0f to heroScrimBlack(0.86f),
-                    0.475f * topEnd to heroScrimBlack(0.59f),
-                    topEnd to heroScrimBlack(0f),
-                    bottomStart to heroScrimBlack(0f),
-                    bottomStart + 0.457f * (bottomEnd - bottomStart) to heroScrimBlack(0.59f),
-                    bottomEnd to heroScrimBlack(1f),
-                    1f to heroScrimBlack(1f),
-                    startY = 0f,
-                    endY = size.height,
-                )
+                val scrim = if (colors.isDark) {
+                    Brush.verticalGradient(
+                        0f to heroScrimBlack(0.86f),
+                        0.475f * topEnd to heroScrimBlack(0.59f),
+                        topEnd to heroScrimBlack(0f),
+                        bottomStart to heroScrimBlack(0f),
+                        bottomStart + 0.457f * (bottomEnd - bottomStart) to heroScrimBlack(0.59f),
+                        bottomEnd to heroScrimBlack(1f),
+                        1f to heroScrimBlack(1f),
+                        startY = 0f,
+                        endY = size.height,
+                    )
+                } else {
+                    Brush.verticalGradient(
+                        0f to colors.page.copy(alpha = 0.82f),
+                        0.12f to colors.page.copy(alpha = 0.38f),
+                        0.24f to Color.Transparent,
+                        bottomStart to Color.Transparent,
+                        bottomStart + 0.457f * (bottomEnd - bottomStart) to colors.page.copy(alpha = 0.72f),
+                        bottomEnd to colors.page,
+                        1f to colors.page,
+                        startY = 0f,
+                        endY = size.height,
+                    )
+                }
                 onDrawBehind { drawRect(scrim) }
             }
     )
@@ -1033,6 +1046,7 @@ private fun HeroText(
     modifier: Modifier = Modifier,
     pillEnabled: Boolean = true,
 ) {
+    val colors = PlayderTheme.colors
     Column(
         modifier = modifier.padding(start = HomeContentInset, end = HomeContentInset, bottom = 64.dp)
     ) {
@@ -1045,7 +1059,7 @@ private fun HeroText(
             Text(
                 text = text,
                 style = HomeTitleStyle,
-                color = Color.White,
+                color = colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1058,11 +1072,12 @@ private fun HeroText(
 /** "Because you like [tiny cover] Song": the reason, then the song it grew out of */
 @Composable
 private fun HeroLabelLine(label: HeroLabel) {
+    val colors = PlayderTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(label.textRes),
             style = HomeLabelStyle,
-            color = HeroLabelColor,
+            color = colors.textSecondary,
             maxLines = 1,
         )
         if (label.coverUrl != null) {
@@ -1082,7 +1097,7 @@ private fun HeroLabelLine(label: HeroLabel) {
             Text(
                 text = label.subject,
                 style = HomeLabelStyle,
-                color = Color.White.copy(alpha = 0.88f),
+                color = colors.textPrimary.copy(alpha = 0.88f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
@@ -1104,13 +1119,16 @@ private fun HeroPill(
     onClick: () -> Unit,
     enabled: Boolean = true,
 ) {
+    val colors = PlayderTheme.colors
+    val pillFill = if (colors.isDark) Color.White.copy(alpha = 0.64f) else colors.actionContainer
+    val pillContent = if (colors.isDark) Color(0xFF2F2F2F) else colors.actionContent
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .pressBounce(interaction)
             .height(33.dp)
             .clip(RoundedCornerShape(50))
-            .background(HeroPillFill)
+            .background(pillFill)
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
     ) {
         AnimatedContent(
@@ -1138,7 +1156,7 @@ private fun HeroPill(
                                 if (current == HeroPillKind.Pause) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play
                             ),
                             contentDescription = null,
-                            tint = HeroPillContent,
+                            tint = pillContent,
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(Modifier.width(9.dp))
@@ -1158,14 +1176,14 @@ private fun HeroPill(
                         HeroPillKind.Rolling -> stringResource(R.string.hero_pill_rolling)
                     },
                     style = HomeLabelStyle,
-                    color = HeroPillContent,
+                    color = pillContent,
                 )
                 if (current == HeroPillKind.View) {
                     Spacer(Modifier.width(5.dp))
                     Icon(
                         painter = painterResource(R.drawable.arrow_forward),
                         contentDescription = null,
-                        tint = HeroPillContent,
+                        tint = pillContent,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -1213,6 +1231,7 @@ fun HeroCarouselBones(modifier: Modifier = Modifier) {
  */
 @Composable
 private fun QuietHero(modifier: Modifier = Modifier) {
+    val colors = PlayderTheme.colors
     Box(
         modifier = modifier.background(
             Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.Transparent))
@@ -1223,11 +1242,11 @@ private fun QuietHero(modifier: Modifier = Modifier) {
                 .align(Alignment.BottomStart)
                 .padding(start = HomeContentInset, end = HomeContentInset, bottom = 64.dp)
         ) {
-            Text(text = androidx.compose.ui.res.stringResource(com.playder.R.string.nothing_here_yet), style = HomeLabelStyle, color = HeroLabelColor, maxLines = 1)
+            Text(text = androidx.compose.ui.res.stringResource(com.playder.R.string.nothing_here_yet), style = HomeLabelStyle, color = colors.textSecondary, maxLines = 1)
             Text(
                 text = stringResource(R.string.hero_play_something_hint),
                 style = HomeTitleStyle,
-                color = Color.White,
+                color = colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1372,10 +1391,13 @@ private fun shiftBrightness(rgb: Int, minValue: Float, maxValue: Float, maxSatur
  * shades bent sharply where a stop sat, which read as a visible edge; an eased curve has no corner
  * to see, and the paint is dithered so it doesn't band either.
  */
-private fun easedShade(height: Float, alphaAt: (Float) -> Float): android.graphics.LinearGradient {
+private fun easedShade(height: Float, tint: Color, alphaAt: (Float) -> Float): android.graphics.LinearGradient {
     val steps = 24
     val positions = FloatArray(steps + 1) { it / steps.toFloat() }
-    val colors = IntArray(steps + 1) { android.graphics.Color.argb((alphaAt(positions[it]) * 255f).roundToInt(), 0, 0, 0) }
+    val baseColor = tint.toArgb()
+    val colors = IntArray(steps + 1) {
+        Color(baseColor).copy(alpha = alphaAt(positions[it])).toArgb()
+    }
     return android.graphics.LinearGradient(0f, 0f, 0f, height, colors, positions, Shader.TileMode.CLAMP)
 }
 
@@ -1637,6 +1659,8 @@ private fun GachaPage(
     onRoll: () -> Unit,
 ) {
     val context = LocalContext.current
+    val themeColors = PlayderTheme.colors
+    val shadeColor = if (themeColors.isDark) Color.Black else themeColors.page
     val rolling = state.phase == GachaPhase.Rolling
     val result = state.result
 
@@ -1908,8 +1932,8 @@ private fun GachaPage(
                     .drawWithCache {
                         val h = size.height
                         val shadePaint = android.graphics.Paint().apply { isDither = true }
-                        val top = easedShade(h) { y -> 0.85f * (1f - smoothstep(0f, TopShadeEnd, y)).let { it * it } }
-                        val bottom = easedShade(h) { y -> smoothstep(BottomShadeStart, 1f, y) }
+                        val top = easedShade(h, shadeColor) { y -> 0.85f * (1f - smoothstep(0f, TopShadeEnd, y)).let { it * it } }
+                        val bottom = easedShade(h, shadeColor) { y -> smoothstep(BottomShadeStart, 1f, y) }
                         onDrawBehind {
                             drawIntoCanvas { canvas ->
                                 shadePaint.shader = top

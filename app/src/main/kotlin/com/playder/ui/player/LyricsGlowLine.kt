@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.LocalContentColor
+import com.playder.ui.theme.PlayderTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -257,7 +258,7 @@ fun LyricsGlowLine(
         label = "lyricsLineBlur",
     )
 
-    val baseColor = LocalContentColor.current
+    val baseColor = if (PlayderTheme.colors.isDark) LocalContentColor.current else Color.White
     // eased with the alpha and scale, and read only while drawing so the fade doesn't recompose the line every frame
     val lineColor = androidx.compose.animation.animateColorAsState(
         targetValue = if (state == LyricsLineState.ACTIVE) Color.White else baseColor,

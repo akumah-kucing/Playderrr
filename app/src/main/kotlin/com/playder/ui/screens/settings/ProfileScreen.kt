@@ -1,6 +1,6 @@
 // ProfileScreen.kt
 //
-// The Playder page. A dark header holds the profile ID card over a dot grid, with a giant PLAYDER
+// The Playder page. A themed header holds the profile ID card over a dot grid, with a giant PLAYDER
 // column sliding up the right edge. Pull the header down and it fills the screen, the card flips to
 // a scratch-off barcode, and scratching it opens the month's recap (ui/screens/recap) - which hands
 // back to this header when it's done. Below: listening time (into Stats), version, settings.
@@ -9,6 +9,8 @@ package com.playder.ui.screens.settings
 
 import com.playder.ui.component.BlurEffectCache
 import com.playder.ui.component.rememberDeviceTilt
+import com.playder.ui.theme.PlayderTheme
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -217,10 +219,14 @@ private object PlayderGreeting {
 /** Where the header is in its pull-down / scratch / recap life. */
 private enum class HeaderStage { Collapsed, Pulling, Expanding, Expanded, Scanning, Invalid, Story }
 
-private val PageCard = Color(0xFF0F0F0F)
+private val PageCard: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = PlayderTheme.colors.surface
 
 @Composable
 fun ProfileScreen(navController: NavController) {
+    val colors = PlayderTheme.colors
     val database = LocalDatabase.current
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
@@ -262,6 +268,9 @@ fun ProfileScreen(navController: NavController) {
         accountName.ifBlank { androidx.compose.ui.res.stringResource(R.string.profile_greeting_default_name) },
     )
     val totalListeningMs by database.totalListeningTimeMs().collectAsState(initial = 0L)
+    val headerBase = if (colors.isDark) HeaderGrey else colors.surface
+    val headerText = if (colors.isDark) HeaderText else colors.textPrimary
+    val headerDots = if (colors.isDark) HeaderDots else colors.divider
 
     // the onboarding writes the card's number and join date; an install from before it gets them once, here
     LaunchedEffect(cardNumberPref, joinedEpochDay) {
@@ -303,8 +312,12 @@ fun ProfileScreen(navController: NavController) {
     // the player covering the page is a hold, not a stop, so opening it doesn't recompose the whole page
     val time = rememberRecapTime(running = !storyCovering, held = { profile.holdsPage || obscured.value })
     val measurer = rememberTextMeasurer()
-    val giant = remember {
-        GiantTextState("PLAYDER", filledRows = 0..0).apply { color = { lerp(HeaderText, StoryTextDark, expand) } }
+    val giant = remember(colors.isDark) {
+        GiantTextState("PLAYDER", filledRows = 0..0).apply {
+            color = {
+                if (colors.isDark) lerp(headerText, StoryTextDark, expand) else colors.textSecondary
+            }
+        }
     }
 
     // whether there's a recap waiting, so the pull hint can say so now and then
@@ -426,11 +439,11 @@ fun ProfileScreen(navController: NavController) {
     val glassState = remember { GlassState() }
 
     // the Playder page, and over it the profile page when the card has been tapped
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = Modifier.fillMaxSize().background(colors.page)) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(colors.page)
                 .onGloballyPositioned { rootOnScreen = it.positionOnScreen() }
                 .pointerInput(Unit) {
                     // a new touch is "in the header" only if the header itself says so (it sees it next)
@@ -539,14 +552,26 @@ fun ProfileScreen(navController: NavController) {
                                 }
                             }
                             .clipBottomRounded { cornerPx * (1f - expand) }
-                            .drawBehind { drawRect(lerp(HeaderGrey, StoryDark, expand)) }
+                            .drawBehind {
+                                val expandedHeader = if (colors.isDark) StoryDark else colors.page
+                                drawRect(lerp(headerBase, expandedHeader, expand))
+                            }
                             .giantText(giant, time, measurer, centerY = { windowHeight / 2f - rootOnScreen.y })
-                            .recapDots(color = { lerp(HeaderDots, StoryDots, expand) }),
+                            .recapDots(color = {
+                                val expandedDots = if (colors.isDark) StoryDots else colors.divider
+                                lerp(headerDots, expandedDots, expand)
+                            }),
                     ) {
                         // greeting (in the header; its scrolled-away twin lives in the top bar)
                         Text(
                             text = greeting,
-                            style = PageTitle,
+                            style = PageTitle.copy(
+                                color = lerp(
+                                    colors.textPrimary,
+                                    if (colors.isDark) Color.White else colors.textPrimary,
+                                    expand,
+                                ),
+                            ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
@@ -608,6 +633,7 @@ fun ProfileScreen(navController: NavController) {
                                     photo = photo,
                                     cardNumber = cardNumber,
                                     joinedText = joinedText,
+                                    silver = !colors.isDark,
                                     showIdCardOf = true,
                                     anchors = profile.card,
                                     partsAlpha = { if (profile.coversCard) 0f else 1f },
@@ -647,7 +673,7 @@ fun ProfileScreen(navController: NavController) {
                             Icon(
                                 painter = painterResource(R.drawable.expand_more),
                                 contentDescription = androidx.compose.ui.res.stringResource(R.string.profile_pull_down),
-                                tint = Color.White.copy(alpha = 0.35f),
+                                tint = (if (colors.isDark) Color.White else colors.textSecondary).copy(alpha = 0.55f),
                                 modifier = Modifier
                                     .size(30.dp)
                                     .graphicsLayer {
@@ -661,7 +687,9 @@ fun ProfileScreen(navController: NavController) {
                             if (recapWaiting) {
                                 Text(
                                     text = androidx.compose.ui.res.stringResource(R.string.profile_swipe_down_hint),
-                                    style = MonoSmall.copy(color = Color.White.copy(alpha = 0.6f)),
+                                    style = MonoSmall.copy(
+                                        color = if (colors.isDark) Color.White.copy(alpha = 0.6f) else colors.textSecondary,
+                                    ),
                                     maxLines = 1,
                                     modifier = Modifier.graphicsLayer {
                                         val w = hintWords.value
@@ -693,18 +721,29 @@ fun ProfileScreen(navController: NavController) {
                                 } else {
                                     androidx.compose.ui.res.stringResource(R.string.profile_scratch_hint)
                                 },
-                                style = PageTitle.copy(fontSize = 20.sp, textAlign = TextAlign.Center),
+                                style = PageTitle.copy(
+                                    fontSize = 20.sp,
+                                    textAlign = TextAlign.Center,
+                                    color = if (colors.isDark) Color.White else colors.textPrimary,
+                                ),
                                 modifier = Modifier.graphicsLayer { alpha = if (invalid) 1f else 1f - scratch.dissolve.value },
                             )
                             if (invalid) {
                                 Text(
                                     text = (recap as? RecapAvailability.NotYet)?.comeBack.orEmpty(),
-                                    style = PageTitle.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, color = Color.White.copy(alpha = 0.6f)),
+                                    style = PageTitle.copy(
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center,
+                                        color = if (colors.isDark) Color.White.copy(alpha = 0.6f) else colors.textSecondary,
+                                    ),
                                     modifier = Modifier.padding(top = 6.dp),
                                 )
                                 Text(
                                     text = androidx.compose.ui.res.stringResource(R.string.profile_swipe_up_to_close),
-                                    style = MonoSmall.copy(color = Color.White.copy(alpha = 0.35f)),
+                                    style = MonoSmall.copy(
+                                        color = if (colors.isDark) Color.White.copy(alpha = 0.35f) else colors.textSecondary,
+                                    ),
                                     modifier = Modifier.padding(top = 26.dp),
                                 )
                             }
@@ -742,7 +781,7 @@ fun ProfileScreen(navController: NavController) {
                         Spacer(Modifier.height(16.dp))
                         DeveloperCard(onClick = { navController.navigate("developer_space") })
                         Spacer(Modifier.height(28.dp))
-                        Text(androidx.compose.ui.res.stringResource(com.playder.R.string.settings), style = PageTitle.copy(fontSize = 15.sp), modifier = Modifier.padding(start = 2.dp, bottom = 10.dp))
+                        Text(androidx.compose.ui.res.stringResource(com.playder.R.string.settings), style = PageTitle.copy(fontSize = 15.sp, color = colors.textPrimary), modifier = Modifier.padding(start = 2.dp, bottom = 10.dp))
                         OpenSettingsRow(onClick = { navController.navigate("playder_settings") })
                         Spacer(Modifier.height(180.dp))
                     }
@@ -760,7 +799,7 @@ fun ProfileScreen(navController: NavController) {
                     ProgressiveGlassBackground(
                         state = glassState,
                         maxBlurRadius = { 55f * collapseProgress },
-                        foundationColor = Color.Black.copy(alpha = 0.55f * collapseProgress),
+                        foundationColor = colors.page.copy(alpha = 0.55f * collapseProgress),
                         direction = BlurDirection.BottomToTop,
                         steps = 3,
                         modifier = Modifier
@@ -772,7 +811,7 @@ fun ProfileScreen(navController: NavController) {
                             .fillMaxSize()
                             .background(
                                 Brush.verticalGradient(
-                                    listOf(Color.Black, Color.Black.copy(alpha = 0.85f * collapseProgress), Color.Transparent),
+                                    listOf(colors.page, colors.page.copy(alpha = 0.85f * collapseProgress), Color.Transparent),
                                 ),
                             ),
                     )
@@ -783,7 +822,7 @@ fun ProfileScreen(navController: NavController) {
             Icon(
                 painter = painterResource(R.drawable.ic_playder_mark),
                 contentDescription = "Playder",
-                tint = Color.White,
+                tint = colors.textPrimary,
                 modifier = Modifier
                     .padding(start = HomeContentInset, top = statusBarTop + TopBarLogoTop)
                     .size(width = 31.dp, height = 34.dp)
@@ -797,7 +836,7 @@ fun ProfileScreen(navController: NavController) {
             if (collapseProgress > 0.01f) {
                 Text(
                     text = greeting,
-                    style = PageTitle.copy(fontSize = 18.sp),
+                    style = PageTitle.copy(fontSize = 18.sp, color = colors.textPrimary),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
@@ -907,6 +946,7 @@ private fun widthScale(cardWidthDp: Float): Float = (cardWidthDp / 320f).coerceI
 
 @Composable
 private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
+    val colors = PlayderTheme.colors
     val totalMinutes = (totalMs / 60_000L).coerceAtLeast(0L)
     val hours = totalMinutes / 60
     Column(
@@ -927,41 +967,42 @@ private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
                         .padding(horizontal = (14 * k).dp)
                         .width(1.dp)
                         .height((34 * k).dp)
-                        .background(Color.White.copy(alpha = 0.4f)),
+                        .background(colors.divider),
                 )
                 TimeValue((totalMinutes % 60).toString(), androidx.compose.ui.res.stringResource(R.string.profile_minutes_short), k)
                 Spacer(Modifier.width(10.dp))
                 Text(
                     androidx.compose.ui.res.stringResource(R.string.profile_total_listening_time),
-                    style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 14.sp, lineHeight = 18.sp, color = Color(0xFF8A8A8A), textAlign = TextAlign.End),
+                    style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 14.sp, lineHeight = 18.sp, color = colors.textSecondary, textAlign = TextAlign.End),
                     modifier = Modifier.weight(1f),
                 )
             }
         }
         Spacer(Modifier.height(14.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF474747)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.divider))
         Spacer(Modifier.height(12.dp))
         Text(
             androidx.compose.ui.res.stringResource(R.string.profile_view_stats),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color(0xFF8A8A8A)),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = colors.textSecondary),
         )
     }
 }
 
 @Composable
 private fun TimeValue(value: String, unit: String, k: Float) {
+    val textColor = PlayderTheme.colors.textPrimary
     Row(verticalAlignment = Alignment.Bottom) {
         OdometerNumber(
             value = value,
             fontSize = figureSp(44f * k),
             fontWeight = FontWeight.Bold,
             fontFamily = InterFontFamily,
-            color = Color.White,
+            color = textColor,
             letterSpacing = (-2).sp,
         )
         Text(
             unit,
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(18f * k), color = Color.White),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(18f * k), color = textColor),
             modifier = Modifier.padding(start = 1.dp, bottom = (6 * k).dp),
         )
     }
@@ -973,6 +1014,8 @@ private fun VersionCard(
     onCardClick: () -> Unit,
     onPillClick: () -> Unit,
 ) {
+    val colors = PlayderTheme.colors
+    val updateColor = if (colors.isDark) Color(0xFF88FF76) else Color(0xFF2E7D32)
     BoxWithConstraints {
         val k = widthScale(maxWidth.value)
         Row(
@@ -985,16 +1028,16 @@ private fun VersionCard(
                 .padding(CardPadding),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(androidx.compose.ui.res.stringResource(R.string.profile_version_about), style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color(0xFF9A9A9A)))
+                Text(androidx.compose.ui.res.stringResource(R.string.profile_version_about), style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = colors.textSecondary))
                 Text(
                     // "7.1.1 build#1093" -> "7.1.1"
                     BuildConfig.VERSION_NAME.substringBefore(' '),
-                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(44f * k), letterSpacing = (-2).sp, color = Color.White),
+                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(44f * k), letterSpacing = (-2).sp, color = colors.textPrimary),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (updateHeadline != null) {
-                    Text(updateHeadline, style = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF88FF76)), maxLines = 2)
+                    Text(updateHeadline, style = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, color = updateColor), maxLines = 2)
                 }
             }
             Spacer(Modifier.width(10.dp))
@@ -1035,7 +1078,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
                 scaleY = pop.value
             }
             .clip(CircleShape)
-            .background(Color(0xFF4D4D4D))
+            .background(PlayderTheme.colors.surfaceControl)
             .clickable(onClick = onAbout)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
@@ -1065,7 +1108,7 @@ private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
         ) { label ->
             Text(
                 label,
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
+                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = PlayderTheme.colors.textPrimary),
                 maxLines = 1,
                 softWrap = false,
             )
@@ -1107,7 +1150,7 @@ private fun DeveloperCard(onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Text(
             androidx.compose.ui.res.stringResource(R.string.profile_meet_developers),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = Color(0xFF9A9A9A)),
+            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = PlayderTheme.colors.textSecondary),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -1130,13 +1173,16 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(Color(0xFFD9D9D9)),
+                .size(36.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.settings), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
+            Icon(
+                painterResource(R.drawable.settings),
+                contentDescription = null,
+                tint = PlayderTheme.colors.textPrimary,
+                modifier = Modifier.size(18.dp),
+            )
         }
-        Text(androidx.compose.ui.res.stringResource(R.string.profile_open_settings), style = PageTitle.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+        Text(androidx.compose.ui.res.stringResource(R.string.profile_open_settings), style = PageTitle.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = PlayderTheme.colors.textPrimary))
     }
 }

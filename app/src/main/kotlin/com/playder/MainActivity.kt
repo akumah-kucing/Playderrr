@@ -145,7 +145,7 @@ import com.playder.constants.AppBarHeight
 import com.playder.constants.AppLanguageKey
 import com.playder.constants.canonicalizeAppLanguageTag
 import com.playder.constants.DarkModeKey
-import com.playder.ui.theme.ForceDarkTheme
+import com.playder.ui.theme.rememberIsDarkTheme
 import com.playder.constants.DefaultOpenTabKey
 import com.playder.constants.CropAlbumArtKey
 import com.playder.constants.GridItemsSizeKey
@@ -527,10 +527,15 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val useDarkTheme = ForceDarkTheme
+        val useDarkTheme = rememberIsDarkTheme()
 
         LaunchedEffect(useDarkTheme) {
             setSystemBarAppearance(useDarkTheme)
+            window.setBackgroundDrawable(
+                android.graphics.drawable.ColorDrawable(
+                    if (useDarkTheme) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+                )
+            )
         }
 
         val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
@@ -1037,8 +1042,9 @@ class MainActivity : ComponentActivity() {
                                 if (!showRail && currentRoute != "wrapped" && currentRoute != "update") {
 
                                     val detailAccent = LocalDetailAccentColor.current.value
+                                    val navigationSurface = PlayderTheme.colors.page
                                     val navScrimTint by androidx.compose.animation.animateColorAsState(
-                                        targetValue = detailAccent ?: Color.Black,
+                                        targetValue = detailAccent ?: navigationSurface,
                                         animationSpec = tween(500),
                                         label = "navScrimTint"
                                     )

@@ -84,6 +84,7 @@ import com.playder.ui.component.PopupSheetHandle
 import com.playder.ui.component.ProgressiveGlassBackground
 import com.playder.ui.component.glassRoot
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import com.playder.ui.utils.resize
 import com.playder.ui.utils.stableSystemBars
 import com.playder.utils.rememberPreference
@@ -94,10 +95,17 @@ import java.time.YearMonth
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
 
-private val StatsCard = Color(0xFF0F0F0F)
-private val ChipBg = Color(0xFF2A2A2A)
+private val StatsCard: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = com.playder.ui.theme.PlayderTheme.colors.surface
+private val ChipBg: Color
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = com.playder.ui.theme.PlayderTheme.colors.surfaceControl
 private val PagePadding = 20.dp
 
+@Composable
 private fun statsText(size: Float, weight: FontWeight = FontWeight.Bold, color: Color = StatsInk, tracking: Float = -0.02f * size) =
     TextStyle(fontFamily = InterFontFamily, fontWeight = weight, fontSize = size.sp, letterSpacing = tracking.sp, color = color)
 
@@ -171,7 +179,8 @@ fun StatsScreen(navController: NavController) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    val colors = com.playder.ui.theme.PlayderTheme.colors
+    Box(modifier = Modifier.fillMaxSize().background(colors.page)) {
         Box(modifier = Modifier.fillMaxSize().glassRoot(glassState, isActive = { collapse > 0f })) {
             LazyColumn(
                 state = listState,
@@ -282,6 +291,7 @@ fun StatsScreen(navController: NavController) {
 
         // glass bar: a sibling of the glassRoot box, never inside it
         val showGlass by remember { derivedStateOf { collapse > 0.01f } }
+        val colors = com.playder.ui.theme.PlayderTheme.colors
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -292,13 +302,13 @@ fun StatsScreen(navController: NavController) {
                 ProgressiveGlassBackground(
                     state = glassState,
                     maxBlurRadius = { 50f * collapse },
-                    foundationColor = Color.Black.copy(alpha = 0.5f),
+                    foundationColor = colors.page.copy(alpha = 0.5f),
                     direction = BlurDirection.BottomToTop,
                     steps = 3,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.7f), Color.Transparent))))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(colors.page, colors.page.copy(alpha = 0.7f), Color.Transparent))))
         }
 
         // top row: the logo, which turns into "Stats" once the title scrolls away (one element
@@ -319,7 +329,7 @@ fun StatsScreen(navController: NavController) {
                 Icon(
                     painter = painterResource(R.drawable.ic_playder_mark),
                     contentDescription = "Playder",
-                    tint = Color.White,
+                    tint = colors.textPrimary,
                     modifier = Modifier
                         .size(width = 31.dp, height = 34.dp)
                         .graphicsLayer {
@@ -359,7 +369,7 @@ fun StatsScreen(navController: NavController) {
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF2A2A2A)),
+                    .background(ChipBg),
             )
         }
     }
@@ -424,7 +434,7 @@ private fun Chevron(open: Boolean, size: Int) {
     Icon(
         painter = painterResource(R.drawable.expand_more),
         contentDescription = stringResource(if (open) R.string.loc_stats_collapse_all else R.string.loc_stats_expand_all),
-        tint = Color.White,
+        tint = StatsInk,
         modifier = Modifier.size(size.dp).graphicsLayer { rotationZ = turn },
     )
 }
@@ -482,7 +492,7 @@ private fun TotalCard(s: ListeningStats, thisWhat: String, expanded: MutableMap<
             Text("m", style = unit, modifier = Modifier.padding(bottom = 8.dp))
         }
         Spacer(Modifier.height(10.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF3A3A3A)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(PlayderTheme.colors.divider))
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Fact("${s.songCount}", stringResource(if (s.songCount == 1) R.string.loc_stats_song else R.string.loc_stats_songs))
@@ -589,7 +599,7 @@ private fun ArtistCard(s: ListeningStats, top: RecapArtist, expanded: MutableMap
                 model = top.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(80.dp).clip(CircleShape).background(Color(0xFF2A2A2A)),
+                modifier = Modifier.size(80.dp).clip(CircleShape).background(ChipBg),
             )
             Spacer(Modifier.width(16.dp))
             Column {
@@ -630,7 +640,7 @@ private fun SongCard(s: ListeningStats, top: RecapSong, expanded: MutableMap<Str
                 model = top.thumbnailUrl?.resize(240, 240),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(78.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF2A2A2A)),
+                modifier = Modifier.size(78.dp).clip(RoundedCornerShape(12.dp)).background(ChipBg),
             )
             Spacer(Modifier.width(16.dp))
             Column {
@@ -737,26 +747,27 @@ private fun ColumnScope.StatsPicker(
             StatsRange.Kind.Year to stringResource(R.string.loc_stats_year),
         ).forEach { (value, label) ->
             val on = k == value
+            val colors = com.playder.ui.theme.PlayderTheme.colors
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .padding(vertical = 5.dp)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (on) Color(0xFF4A4A4A) else Color(0xFF2A2A2A))
-                    .then(if (on) Modifier.border(BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)), RoundedCornerShape(14.dp)) else Modifier)
+                    .background(if (on) colors.surfaceElevated else ChipBg)
+                    .then(if (on) Modifier.border(BorderStroke(1.dp, colors.textPrimary.copy(alpha = 0.45f)), RoundedCornerShape(14.dp)) else Modifier)
                     .clickable { k = value }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
-                Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFFD9D9D9)), contentAlignment = Alignment.Center) {
-                    if (on) Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF2A2A2A)))
+                Box(Modifier.size(28.dp).clip(CircleShape).background(colors.actionContainer), contentAlignment = Alignment.Center) {
+                    if (on) Box(Modifier.size(12.dp).clip(CircleShape).background(colors.actionContent))
                 }
                 Spacer(Modifier.width(14.dp))
                 Text(label, style = statsText(18f), modifier = Modifier.weight(1f))
                 if (on) Text(stringResource(R.string.loc_stats_selected), style = statsText(13f, FontWeight.SemiBold, StatsInkMuted, 0f))
             }
         }
-        Box(Modifier.padding(vertical = 18.dp).fillMaxWidth().height(1.dp).background(Color(0xFF555555)))
+        Box(Modifier.padding(vertical = 18.dp).fillMaxWidth().height(1.dp).background(com.playder.ui.theme.PlayderTheme.colors.divider))
         Text(stringResource(R.string.loc_stats_what_year), style = statsText(36f, tracking = -1.4f))
         Wheel(items = years, selected = y, label = { "$it" }, onSelected = { y = it })
         AnimatedVisibility(visible = k == StatsRange.Kind.Month) {

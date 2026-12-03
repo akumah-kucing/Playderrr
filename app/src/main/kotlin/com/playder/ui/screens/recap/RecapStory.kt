@@ -104,6 +104,8 @@ import com.playder.R
 import com.playder.ui.screens.setup.onboarding.IdCardAspect
 import com.playder.ui.screens.setup.onboarding.ProfileIdCard
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderColors
+import com.playder.ui.theme.PlayderTheme
 import com.playder.ui.utils.resize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -218,7 +220,7 @@ internal class StoryGeometry(val width: Float, val height: Float, val top: Float
 
 /** Every animated value that outlives a single page. */
 @Stable
-internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
+internal class StoryState(val geo: StoryGeometry, startCard: Rect, val theme: PlayderColors) {
     val reveal = Animatable(0f)
     val backdrop = Animatable(1f)
 
@@ -232,8 +234,8 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
     val toHeader = Animatable(0f)
     val mesh = Animatable(0f)
     val dots = Animatable(1f)
-    var paletteFrom by mutableStateOf(RecapPalette.Fallback)
-    var paletteTo by mutableStateOf(RecapPalette.Fallback)
+    var paletteFrom by mutableStateOf(paletteForTheme(RecapPalette.Fallback))
+    var paletteTo by mutableStateOf(paletteForTheme(RecapPalette.Fallback))
     val paletteMix = Animatable(1f)
 
     val text = GiantTextState("PLAYDER", half = 4, filledRows = 0..0).also { it.color = { textColor() } }
@@ -272,18 +274,33 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
 
     fun palette(): RecapPalette = lerp(paletteFrom, paletteTo, paletteMix.value)
 
-    fun backgroundColor(): Color = lerp(StoryDark, HeaderGrey, toHeader.value)
+    private fun paletteForTheme(palette: RecapPalette): RecapPalette =
+        if (theme.isDark) palette else lerp(
+            palette,
+            RecapPalette(theme.page, theme.page, theme.page, theme.page),
+            0.78f,
+        )
 
-    fun textColor(): Color {
-        val dark = lerp(StoryTextDark, HeaderText, toHeader.value)
-        return lerp(dark, Color.White.copy(alpha = 0.06f), mesh.value)
+    fun backgroundColor(): Color = if (theme.isDark) {
+        lerp(StoryDark, HeaderGrey, toHeader.value)
+    } else {
+        lerp(theme.page, theme.surface, toHeader.value)
     }
 
-    fun dotColor(): Color = lerp(StoryDots, HeaderDots, toHeader.value)
+    fun textColor(): Color {
+        val base = if (theme.isDark) lerp(StoryTextDark, HeaderText, toHeader.value) else theme.textPrimary
+        return lerp(base, Color.White.copy(alpha = 0.06f), mesh.value)
+    }
+
+    fun dotColor(): Color = if (theme.isDark) {
+        lerp(StoryDots, HeaderDots, toHeader.value)
+    } else {
+        theme.divider
+    }
 
     suspend fun crossfadePalette(to: RecapPalette, ms: Int) {
         paletteFrom = palette()
-        paletteTo = to
+        paletteTo = paletteForTheme(to)
         paletteMix.snapTo(0f)
         paletteMix.go(1f, ms, FastOutSlowInEasing)
     }
@@ -318,6 +335,7 @@ internal fun RecapStoryHost(
     onReturned: () -> Unit,
     onClosed: () -> Unit,
 ) {
+    val isDark = PlayderTheme.colors.isDark
     val exitRequests = remember { Channel<Unit>(Channel.CONFLATED) }
     Dialog(
         onDismissRequest = { exitRequests.trySend(Unit) },
@@ -363,8 +381,8 @@ internal fun RecapStoryHost(
                 }
                 WindowCompat.setDecorFitsSystemWindows(this, false)
                 WindowCompat.getInsetsController(this, decorView).apply {
-                    isAppearanceLightStatusBars = false
-                    isAppearanceLightNavigationBars = false
+                    isAppearanceLightStatusBars = !isDark
+                    isAppearanceLightNavigationBars = !isDark
                 }
             }
         }
@@ -402,6 +420,7 @@ private fun RecapStory(
     val currentOnCovered by rememberUpdatedState(onCovered)
     val currentOnReturned by rememberUpdatedState(onReturned)
     val currentOnClosed by rememberUpdatedState(onClosed)
+    val themeColors = PlayderTheme.colors
     val gestures = remember { Channel<StoryGesture>(Channel.CONFLATED) }
     val snippet = remember { RecapSnippetPlayer(context, scope) }
     DisposableEffect(snippet) { onDispose { snippet.release() } }
@@ -450,7 +469,7 @@ private fun RecapStory(
         val startCard = remember(o) { local(anchors.expandedCard) }
         val headerCard = remember(o) { local(anchors.headerCard) }
         val headerBottom = anchors.headerHeight - o.y
-        val s = remember(geo) { StoryState(geo, startCard) }
+        val s = remember(geo) { StoryState(geo, startCard, themeColors) }
         val director = remember(s) {
             StoryDirector(s, data, gestures, snippet, haptics::performHapticFeedback, startCard, headerCard)
         }
@@ -491,7 +510,7 @@ private fun RecapStory(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = s.reveal.value }
-                .drawBehind { drawRect(Color.Black, alpha = s.backdrop.value) }
+                .drawBehind { drawRect(s.theme.page, alpha = s.backdrop.value) }
                 .pointerInput(s) {
                     var total = Offset.Zero
                     detectDragGestures(
@@ -560,7 +579,10 @@ private fun RecapStory(
                             if (vignette > 0.01f) {
                                 drawRect(
                                     Brush.verticalGradient(
-                                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)),
+                                        listOf(
+                                            Color.Transparent,
+                                            (if (s.theme.isDark) Color.Black else s.theme.page).copy(alpha = 0.75f),
+                                        ),
                                         startY = size.height * 0.7f,
                                         endY = size.height,
                                     ),
@@ -603,7 +625,7 @@ private fun StoryLogo(s: StoryState) {
     Icon(
         painter = painterResource(R.drawable.ic_playder_mark),
         contentDescription = null,
-        tint = Color.White,
+        tint = if (s.theme.isDark) Color.White else s.theme.textPrimary,
         modifier = Modifier
             .requiredSize(31.dp, 34.dp)
             .graphicsLayer {
@@ -705,6 +727,7 @@ private fun StoryCard(s: StoryState, data: RecapStoryData, payload: String, capt
                 photo = data.photo,
                 cardNumber = data.cardNumber,
                 joinedText = data.joinedText,
+                silver = !s.theme.isDark,
                 showIdCardOf = true,
             )
         }

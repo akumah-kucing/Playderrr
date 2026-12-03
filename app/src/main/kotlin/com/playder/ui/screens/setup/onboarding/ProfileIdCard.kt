@@ -3,6 +3,7 @@
 package com.playder.ui.screens.setup.onboarding
 
 import com.playder.ui.theme.InterFontFamily
+import com.playder.ui.theme.PlayderTheme
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -105,6 +106,7 @@ internal fun ProfileIdCard(
     /** true while a finger is down on the card, the whole card lights up a little */
     pressed: () -> Boolean = { false },
 ) {
+    val themeColors = PlayderTheme.colors
     val name = idCardName(username)
     val shape = RoundedCornerShape(22.dp)
     val bodyText = if (silver) Color(0xFF111114) else Color.White
@@ -213,7 +215,7 @@ internal fun ProfileIdCard(
             }
             MarqueeStrip(
                 text = androidx.compose.ui.res.stringResource(R.string.profile_card_marquee_format, name),
-                color = if (silver) Color(0xFF2B2B30).copy(alpha = 0.75f) else Color(0xFF8A8A8A),
+                color = if (silver) themeColors.textSecondary else Color(0xFF8A8A8A),
                 background = if (silver) Color.Black.copy(alpha = 0.18f) else Color(0xFF1B1B1B),
                 modifier = Modifier
                     .width(unit * 40f)

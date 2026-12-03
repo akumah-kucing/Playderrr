@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.playder.ui.screens.setup.onboarding.IdCardAspect
 import com.playder.ui.screens.setup.onboarding.MarqueeStrip
+import com.playder.ui.theme.PlayderTheme
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -178,22 +179,25 @@ internal fun IdCardBack(
     val modules = remember(payload) { Code128.encode(payload) }
     val measurer = rememberTextMeasurer()
     val haptics = LocalHapticFeedback.current
+    val colors = PlayderTheme.colors
+    val cardBackground = if (colors.isDark) Color(0xFF303030) else colors.surfaceElevated
+    val cardInk = if (colors.isDark) Color(0xFFD9D9D9) else colors.textPrimary
 
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(IdCardAspect)
             .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF303030)),
+            .background(cardBackground),
     ) {
         val unit = maxWidth / 332f
         Row(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                val captionStyle = remember(unit) {
-                    TextStyle(color = Color(0xFFD9D9D9), fontFamily = FontFamily.Monospace, fontSize = (unit.value * 8.6f).sp)
+                val captionStyle = remember(unit, cardInk) {
+                    TextStyle(color = cardInk, fontFamily = FontFamily.Monospace, fontSize = (unit.value * 8.6f).sp)
                 }
-                val stampStyle = remember(unit) {
-                    TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = (unit.value * 22f).sp, letterSpacing = (unit.value * 3f).sp)
+                val stampStyle = remember(unit, cardInk) {
+                    TextStyle(color = cardInk, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = (unit.value * 22f).sp, letterSpacing = (unit.value * 3f).sp)
                 }
                 // bars + caption + the scanner on top of them
                 Canvas(modifier = Modifier.fillMaxSize()) {
@@ -201,7 +205,7 @@ internal fun IdCardBack(
                     val bars = Rect(30f * u, 46f * u, size.width - 30f * u, 118f * u)
                     val s = scan()
                     val v = verdict()
-                    drawBarcode(modules, bars, Color(0xFFD9D9D9))
+                    drawBarcode(modules, bars, cardInk)
                     val captionLayout = measurer.measure(caption, captionStyle, softWrap = false, maxLines = 1)
                     drawText(captionLayout, topLeft = Offset((size.width - captionLayout.size.width) / 2f, bars.bottom + 6f * u))
                     if (s > 0f) drawScanner(modules, bars, s, v, u)
@@ -218,7 +222,13 @@ internal fun IdCardBack(
                             center.x - layout.size.width / 2f - 10f * u, center.y - layout.size.height / 2f - 4f * u,
                             center.x + layout.size.width / 2f + 10f * u, center.y + layout.size.height / 2f + 4f * u,
                         )
-                        drawRoundRect(Color(0xFF151515), box.topLeft, box.size, CornerRadius(8f * u), alpha = 0.92f * p.coerceIn(0f, 1f))
+                        drawRoundRect(
+                            if (colors.isDark) Color(0xFF151515) else Color.White,
+                            box.topLeft,
+                            box.size,
+                            CornerRadius(8f * u),
+                            alpha = 0.92f * p.coerceIn(0f, 1f),
+                        )
                         drawRoundRect(color, box.topLeft, box.size, CornerRadius(8f * u), style = Stroke(2f * u), alpha = p.coerceIn(0f, 1f))
                         drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f), alpha = p.coerceIn(0f, 1f))
                         drawContext.canvas.restore()
@@ -237,8 +247,8 @@ internal fun IdCardBack(
             }
             MarqueeStrip(
                 text = "${name}`s CARD",
-                color = Color(0xFF4B4B4B),
-                background = Color(0xFF131313),
+                color = if (colors.isDark) Color(0xFF4B4B4B) else colors.textSecondary,
+                background = if (colors.isDark) Color(0xFF131313) else colors.surfaceControl,
                 modifier = Modifier
                     .width(unit * 40f)
                     .fillMaxHeight(),
