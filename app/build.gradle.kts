@@ -27,8 +27,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.playder"
         minSdk = 24
         targetSdk = 36
-        versionCode = 75
-        versionName = "2.4.5"
+        versionCode = 76
+        versionName = "2.4.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
