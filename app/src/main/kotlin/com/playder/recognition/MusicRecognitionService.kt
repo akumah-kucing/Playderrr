@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import com.music.shazamkit.Shazam
 import com.music.shazamkit.models.RecognitionStatus
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.nio.ByteOrder
+import kotlin.math.sqrt
 
 object MusicRecognitionService {
 
@@ -31,6 +33,8 @@ object MusicRecognitionService {
 
     private val _recognitionStatus = MutableStateFlow<RecognitionStatus>(RecognitionStatus.Ready)
     val recognitionStatus: StateFlow<RecognitionStatus> = _recognitionStatus.asStateFlow()
+    private val _audioAmplitude = MutableStateFlow(0f)
+    val audioAmplitude: StateFlow<Float> = _audioAmplitude.asStateFlow()
 
     fun hasRecordPermission(context: Context): Boolean {
         return ContextCompat.checkSelfPermission(
@@ -103,6 +107,8 @@ object MusicRecognitionService {
             )
 
             _recognitionStatus.value
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             _recognitionStatus.value = RecognitionStatus.Error(e.message ?: "Recognition failed")
             _recognitionStatus.value
@@ -116,6 +122,7 @@ object MusicRecognitionService {
             CHANNEL_CONFIG,
             AUDIO_FORMAT
         )
+        check(bufferSize > 0) { "Unable to initialize audio recording" }
 
         val audioRecord = AudioRecord(
             MediaRecorder.AudioSource.MIC,
@@ -128,19 +135,29 @@ object MusicRecognitionService {
         val outputStream = ByteArrayOutputStream()
         val buffer = ByteArray(bufferSize)
         val startTime = System.currentTimeMillis()
+        var started = false
 
         try {
+            check(audioRecord.state == AudioRecord.STATE_INITIALIZED) { "Unable to initialize audio recording" }
             audioRecord.startRecording()
+            started = true
 
             while (System.currentTimeMillis() - startTime < RECORDING_DURATION_MS && isActive) {
                 val bytesRead = audioRecord.read(buffer, 0, bufferSize)
                 if (bytesRead > 0) {
                     outputStream.write(buffer, 0, bytesRead)
+                    _audioAmplitude.value = pcmAmplitude(buffer, bytesRead)
                 }
             }
         } finally {
-            audioRecord.stop()
-            audioRecord.release()
+            try {
+                if (started && audioRecord.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                    audioRecord.stop()
+                }
+            } finally {
+                audioRecord.release()
+                _audioAmplitude.value = 0f
+            }
         }
 
         outputStream.toByteArray()
@@ -148,5 +165,23 @@ object MusicRecognitionService {
 
     fun reset() {
         _recognitionStatus.value = RecognitionStatus.Ready
+        _audioAmplitude.value = 0f
     }
+}
+
+internal fun pcmAmplitude(buffer: ByteArray, byteCount: Int): Float {
+    val sampleCount = byteCount.coerceIn(0, buffer.size) / 2
+    if (sampleCount == 0) return 0f
+
+    var squaredSum = 0.0
+    repeat(sampleCount) { index ->
+        val sample = (
+            (buffer[index * 2 + 1].toInt() shl 8) or
+                (buffer[index * 2].toInt() and 0xFF)
+            ).toShort().toInt()
+        val normalized = sample / 32768.0
+        squaredSum += normalized * normalized
+    }
+
+    return sqrt(squaredSum / sampleCount).toFloat().coerceIn(0f, 1f)
 }
