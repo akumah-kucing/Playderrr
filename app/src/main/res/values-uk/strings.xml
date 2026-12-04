@@ -182,7 +182,7 @@
     <string name="appearance">Зовнішній вигляд</string>
     <string name="theme">Тема</string>
     <string name="enable_dynamic_theme">Увімкнути динамічну тему</string>
-    <string name="dark_theme">Темна тема</string>
+    <string name="dark_theme">Темна</string>
     <string name="dark_theme_on">Увімк.</string>
     <string name="dark_theme_off">Вимк.</string>
     <string name="dark_theme_follow_system">Використовувати налаштування системи</string>
@@ -306,6 +306,9 @@
     <string name="theme_desc">Налаштуйте тему застосунку</string>
     <string name="theme_colors">Тема та кольори</string>
     <string name="theme_mode">Режим теми</string>
+    <string name="theme_mode_desc">Виберіть темний, світлий режим або налаштування пристрою</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_device">Пристрій</string>
     <string name="color_palette">Палітра кольорів</string>
     <string name="use_system_colors">Використовувати системні кольори</string>
     <string name="apple_music">Apple Music</string>

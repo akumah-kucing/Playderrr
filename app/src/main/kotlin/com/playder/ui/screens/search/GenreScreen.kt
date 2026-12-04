@@ -73,6 +73,7 @@ import com.playder.ui.component.BlurDirection
 import com.playder.ui.component.GlassState
 import com.playder.ui.component.ProgressiveGlassBackground
 import com.playder.ui.component.glassRoot
+import com.playder.ui.theme.PlayderTheme
 import com.playder.ui.utils.resize
 import com.playder.viewmodels.CommunityPlaylistItem
 import com.playder.viewmodels.GenreViewModel
@@ -318,7 +319,11 @@ private fun GenreHeader(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF3A3A44), Color(0xFF1A1A1F), pageColor)
+                            if (com.playder.ui.theme.PlayderTheme.isDark) {
+                                listOf(Color(0xFF3A3A44), Color(0xFF1A1A1F), pageColor)
+                            } else {
+                                listOf(com.playder.ui.theme.PlayderTheme.colors.surfaceElevated, com.playder.ui.theme.PlayderTheme.colors.surface, pageColor)
+                            }
                         )
                     )
             )
@@ -439,7 +444,7 @@ private fun GenreTopBar(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.10f))
+                    .background(SearchColors.Primary.copy(alpha = 0.10f))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -450,7 +455,7 @@ private fun GenreTopBar(
                 Icon(
                     painter = painterResource(R.drawable.arrow_back),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = SearchColors.Primary,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -526,12 +531,13 @@ private fun GenreCommunityCard(
     item: CommunityPlaylistItem,
     onClick: () -> Unit,
 ) {
+    val colors = PlayderTheme.colors
     Box(
         modifier = Modifier
             .width(268.dp)
             .height(320.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(Color(0xFF151519))
+            .background(if (colors.isDark) Color(0xFF151519) else colors.surfaceRaised)
             .searchCardBorder(20.dp)
             .clickable(onClick = onClick),
     ) {
@@ -583,8 +589,8 @@ private fun GenreCommunityCard(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
                         0.45f to Color.Transparent,
-                        0.75f to Color.Black.copy(alpha = 0.72f),
-                        1f to Color.Black.copy(alpha = 0.92f),
+                        0.75f to (if (colors.isDark) Color.Black else colors.page).copy(alpha = 0.72f),
+                        1f to (if (colors.isDark) Color.Black else colors.page).copy(alpha = 0.96f),
                     )
                 )
         )
@@ -600,7 +606,7 @@ private fun GenreCommunityCard(
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                 ),
-                color = Color.White,
+                color = if (colors.isDark) Color.White else colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -608,7 +614,7 @@ private fun GenreCommunityCard(
                 Text(
                     text = count,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                    color = Color.White.copy(alpha = 0.75f),
+                    color = if (colors.isDark) Color.White.copy(alpha = 0.75f) else colors.textSecondary,
                     maxLines = 1,
                 )
             }

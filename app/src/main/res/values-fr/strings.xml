@@ -258,10 +258,13 @@
     <string name="theme_desc">Personnalisez le thème de votre application</string>
     <string name="theme_colors">Thème &amp; Couleurs</string>
     <string name="theme_mode">Mode du Thème</string>
+    <string name="theme_mode_desc">Choisissez le mode sombre, clair ou suivez le réglage de l’appareil</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_device">Appareil</string>
     <string name="color_palette">Palette de Couleurs</string>
     <string name="use_system_colors">Utiliser les couleurs du système</string>
     <string name="enable_dynamic_theme">Activer le thème dynamique</string>
-    <string name="dark_theme">Thème sombre</string>
+    <string name="dark_theme">Sombre</string>
     <string name="dark_theme_on">Activé</string>
     <string name="dark_theme_off">Désactivé</string>
     <string name="dark_theme_follow_system">Suivre le système</string>

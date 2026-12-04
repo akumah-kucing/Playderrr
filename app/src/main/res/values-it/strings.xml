@@ -158,7 +158,7 @@
     <string name="settings">Impostazioni</string>
     <string name="appearance">Aspetto</string>
     <string name="enable_dynamic_theme">Abilita il tema dinamico</string>
-    <string name="dark_theme">Tema scuro</string>
+    <string name="dark_theme">Scuro</string>
     <string name="dark_theme_on">Attivato</string>
     <string name="dark_theme_off">Disattivato</string>
     <string name="dark_theme_follow_system">Segui sistema</string>
@@ -306,6 +306,9 @@
     <string name="theme_desc">Personalizza il tema dell’app</string>
     <string name="theme_colors">Tema e colori</string>
     <string name="theme_mode">Modalità tema</string>
+    <string name="theme_mode_desc">Scegli la modalità scura, chiara o segui l’impostazione del dispositivo</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_device">Dispositivo</string>
     <string name="color_palette">Tavolozza dei colori</string>
     <string name="use_system_colors">Usa i colori del sistema</string>
     <string name="apple_music">Apple Music</string>

@@ -158,7 +158,7 @@
     <string name="settings">تنظیمات</string>
     <string name="appearance">ظاهر</string>
     <string name="enable_dynamic_theme">فعال‌کردن طرح پویا</string>
-    <string name="dark_theme">تم تاریک</string>
+    <string name="dark_theme">تیره</string>
     <string name="dark_theme_on">روشن</string>
     <string name="dark_theme_off">خاموش</string>
     <string name="dark_theme_follow_system">پیروی از سیستم</string>
@@ -329,6 +329,9 @@
     <string name="theme_colors">پوسته و رنگ‌ها</string>
     <string name="theme_desc">پوستهٔ برنامه را شخصی‌سازی کن</string>
     <string name="theme_mode">حالت پوسته</string>
+    <string name="theme_mode_desc">حالت تاریک یا روشن را انتخاب کنید یا از تنظیم دستگاه پیروی کنید</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_device">دستگاه</string>
     <string name="this_phone">این گوشی</string>
     <string name="use_login_for_browse">برای مرور محتوا از حساب استفاده کن</string>
     <string name="use_login_for_browse_desc">این گزینه می‌تواند روی محتوایی که می‌بینی اثر بگذارد؛ مثلاً اگر با حساب Premium وارد شده باشی، آلبوم‌های مخصوص کاربران Premium را هم نشان می‌دهد</string>

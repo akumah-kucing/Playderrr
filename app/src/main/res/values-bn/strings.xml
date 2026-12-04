@@ -158,7 +158,7 @@
     <string name="settings">সেটিংস</string>
     <string name="appearance">স্টাইল</string>
     <string name="enable_dynamic_theme">ডাইনামিক থিম চালু করুন</string>
-    <string name="dark_theme">ডার্ক থিম</string>
+    <string name="dark_theme">ডার্ক</string>
     <string name="dark_theme_on">অন</string>
     <string name="dark_theme_off">অফ</string>
     <string name="dark_theme_follow_system">সিস্টেম থিম</string>
@@ -307,6 +307,9 @@
     <string name="theme_desc">অ্যাপের থিম নিজের মতো সাজান</string>
     <string name="theme_colors">থিম ও রং</string>
     <string name="theme_mode">থিমের ধরন</string>
+    <string name="theme_mode_desc">ডার্ক, লাইট অথবা ডিভাইসের সেটিং অনুসরণ করুন</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_device">ডিভাইস</string>
     <string name="color_palette">রঙের প্যালেট</string>
     <string name="use_system_colors">সিস্টেমের রং ব্যবহার করুন</string>
     <string name="apple_music">Apple Music</string>

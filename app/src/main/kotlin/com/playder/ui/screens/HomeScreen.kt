@@ -304,6 +304,7 @@ fun CommunityPlaylistCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val themeColors = com.playder.ui.theme.PlayderTheme.colors
     val context = LocalContext.current
     var extractedColors by remember { mutableStateOf<List<Color>>(emptyList()) }
 
@@ -362,21 +363,27 @@ fun CommunityPlaylistCard(
             val fallbackColors = premiumDarkColors[(item.playlist.id.hashCode() and 0x7FFFFFFF) % premiumDarkColors.size]
 
             val color1 by animateColorAsState(
-                targetValue = extractedColors.getOrNull(0)?.let {
-                    Color(androidx.core.graphics.ColorUtils.blendARGB(it.toArgb(), android.graphics.Color.BLACK, 0.65f))
-                } ?: fallbackColors[0],
+                targetValue = if (themeColors.isDark) {
+                    extractedColors.getOrNull(0)?.let {
+                        Color(androidx.core.graphics.ColorUtils.blendARGB(it.toArgb(), android.graphics.Color.BLACK, 0.65f))
+                    } ?: fallbackColors[0]
+                } else themeColors.surfaceRaised,
                 animationSpec = tween(800), label = ""
             )
             val color2 by animateColorAsState(
-                targetValue = extractedColors.getOrNull(1)?.let {
-                    Color(androidx.core.graphics.ColorUtils.blendARGB(it.toArgb(), android.graphics.Color.BLACK, 0.75f))
-                } ?: fallbackColors[1],
+                targetValue = if (themeColors.isDark) {
+                    extractedColors.getOrNull(1)?.let {
+                        Color(androidx.core.graphics.ColorUtils.blendARGB(it.toArgb(), android.graphics.Color.BLACK, 0.75f))
+                    } ?: fallbackColors[1]
+                } else themeColors.surface,
                 animationSpec = tween(800), label = ""
             )
             val color3 by animateColorAsState(
-                targetValue = extractedColors.getOrNull(2)?.let {
-                    Color(androidx.core.graphics.ColorUtils.blendARGB(it.toArgb(), android.graphics.Color.BLACK, 0.85f))
-                } ?: fallbackColors[2],
+                targetValue = if (themeColors.isDark) {
+                    extractedColors.getOrNull(2)?.let {
+                        Color(androidx.core.graphics.ColorUtils.blendARGB(it.toArgb(), android.graphics.Color.BLACK, 0.85f))
+                    } ?: fallbackColors[2]
+                } else themeColors.page,
                 animationSpec = tween(800), label = ""
             )
 
@@ -446,12 +453,21 @@ fun CommunityPlaylistCard(
                     .fillMaxSize()
                     .background(
                         brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.7f),
-                                Color.Black.copy(alpha = 0.9f)
-                            )
+                            colors = if (themeColors.isDark) {
+                                listOf(
+                                    Color.Transparent,
+                                    Color.Transparent,
+                                    Color.Black.copy(alpha = 0.7f),
+                                    Color.Black.copy(alpha = 0.9f),
+                                )
+                            } else {
+                                listOf(
+                                    Color.Transparent,
+                                    Color.Transparent,
+                                    themeColors.page.copy(alpha = 0.7f),
+                                    themeColors.page.copy(alpha = 0.96f),
+                                )
+                            },
                         )
                     )
             )
@@ -466,14 +482,14 @@ fun CommunityPlaylistCard(
                     style = MaterialTheme.typography.titleLarge,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = if (themeColors.isDark) Color.White else themeColors.textPrimary,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(
                     text = item.playlist.songCountText ?: "",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.75f),
+                    color = if (themeColors.isDark) Color.White.copy(alpha = 0.75f) else themeColors.textSecondary,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
@@ -570,7 +586,7 @@ private fun HomeShell() {
             Icon(
                 painter = painterResource(R.drawable.ic_playder_mark),
                 contentDescription = "Playder",
-                tint = Color.White,
+                tint = com.playder.ui.theme.PlayderTheme.colors.textPrimary,
                 modifier = Modifier
                     .launchMarkTarget()
                     .size(HomeMarkWidth, HomeMarkHeight)
@@ -1232,11 +1248,12 @@ fun HomeScreen(
 
             val homeGlassState = remember { GlassState() }
 
+            val backgroundColor = com.playder.ui.theme.PlayderTheme.colors.page
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(backgroundColor)
             ) {
-                val backgroundColor = Color.Black
                 CompositionLocalProvider(
                     com.playder.ui.component.LocalGridItemPadding provides 0.dp
                 ) {
@@ -1670,11 +1687,11 @@ fun HomeScreen(
                         modifier = Modifier
                             .matchParentSize()
                             .drawWithCache {
-                                // every stop is black, so the fade is built once and only its alpha follows the scroll
+                                // every stop is the page background, so the fade is built once and only its alpha follows the scroll
                                 val fade = Brush.verticalGradient(
-                                    0f to Color.Black.copy(alpha = 0.9f),
-                                    0.3f to Color.Black.copy(alpha = 0.6f),
-                                    0.6f to Color.Black.copy(alpha = 0.3f),
+                                    0f to backgroundColor.copy(alpha = 0.9f),
+                                    0.3f to backgroundColor.copy(alpha = 0.6f),
+                                    0.6f to backgroundColor.copy(alpha = 0.3f),
                                     1f to Color.Transparent
                                 )
                                 onDrawBehind {
@@ -1709,7 +1726,7 @@ fun HomeScreen(
                         Icon(
                             painter = painterResource(R.drawable.ic_playder_mark),
                             contentDescription = "Playder",
-                            tint = Color.White,
+                            tint = com.playder.ui.theme.PlayderTheme.colors.textPrimary,
                             modifier = Modifier
                                 .launchMarkTarget()
                                 .size(HomeMarkWidth, HomeMarkHeight)
@@ -1731,7 +1748,7 @@ fun HomeScreen(
                                 fontSize = 32.sp,
                                 letterSpacing = (-0.06).em,
                             ),
-                            color = Color.White,
+                            color = com.playder.ui.theme.PlayderTheme.colors.textPrimary,
                             maxLines = 1,
                             modifier = Modifier.graphicsLayer {
                                 alpha = topBarProgress

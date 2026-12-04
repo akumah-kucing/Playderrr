@@ -210,10 +210,13 @@
     <string name="theme_desc">अपनी ऐप थीम कस्टमाइज़ करें</string>
     <string name="theme_colors">थीम और रंग</string>
     <string name="theme_mode">थीम मोड</string>
+    <string name="theme_mode_desc">डार्क, लाइट चुनें या डिवाइस की सेटिंग का पालन करें</string>
+    <string name="theme_light">लाइट</string>
+    <string name="theme_device">डिवाइस</string>
     <string name="color_palette">रंग पैलेट</string>
     <string name="use_system_colors">सिस्टम रंगों का उपयोग करें</string>
     <string name="enable_dynamic_theme">डायनामिक थीम सक्षम करें</string>
-    <string name="dark_theme">डार्क थीम</string>
+    <string name="dark_theme">डार्क</string>
     <string name="dark_theme_on">चालू</string>
     <string name="dark_theme_off">बंद</string>
     <string name="dark_theme_follow_system">सिस्टम के अनुसार</string>

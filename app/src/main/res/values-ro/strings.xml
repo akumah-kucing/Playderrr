@@ -180,7 +180,7 @@
     <string name="appearance">Aspect</string>
     <string name="theme">Temă</string>
     <string name="enable_dynamic_theme">Activează tema dinamică</string>
-    <string name="dark_theme">Temă întunecată</string>
+    <string name="dark_theme">Întunecat</string>
     <string name="dark_theme_on">Pornită</string>
     <string name="dark_theme_off">Oprită</string>
     <string name="dark_theme_follow_system">Urmează sistemul</string>
@@ -307,6 +307,9 @@
     <string name="theme_desc">Personalizați-vă tema aplicației</string>
     <string name="theme_colors">Temă și culori</string>
     <string name="theme_mode">Modul temei</string>
+    <string name="theme_mode_desc">Alege modul întunecat, luminos sau setarea dispozitivului</string>
+    <string name="theme_light">Luminos</string>
+    <string name="theme_device">Dispozitiv</string>
     <string name="color_palette">Paleta de culori</string>
     <string name="use_system_colors">Utilizați culorile sistemului</string>
     <string name="apple_music">Apple Music</string>

@@ -158,7 +158,7 @@
     <string name="settings">Cài đặt</string>
     <string name="appearance">Hiển thị</string>
     <string name="enable_dynamic_theme">Bật chủ đề theo màu sắc</string>
-    <string name="dark_theme">Chủ đề tối</string>
+    <string name="dark_theme">Tối</string>
     <string name="dark_theme_on">Bật</string>
     <string name="dark_theme_off">Tắt</string>
     <string name="dark_theme_follow_system">Theo hệ thống</string>
@@ -301,6 +301,9 @@
     <string name="theme_desc">Tùy chỉnh chủ đề ứng dụng của bạn</string>
     <string name="theme_colors">Chủ đề &amp; Màu sắc</string>
     <string name="theme_mode">Chế độ chủ đề</string>
+    <string name="theme_mode_desc">Chọn chế độ tối, sáng hoặc theo cài đặt thiết bị</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_device">Thiết bị</string>
     <string name="color_palette">Bảng màu</string>
     <string name="use_system_colors">Sử dụng màu hệ thống</string>
     <string name="apple_music">Apple Music</string>

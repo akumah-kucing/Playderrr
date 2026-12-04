@@ -210,10 +210,13 @@
     <string name="theme_desc">I-personalize ang tema ng app</string>
     <string name="theme_colors">Tema at mga kulay</string>
     <string name="theme_mode">Mode ng tema</string>
+    <string name="theme_mode_desc">Pumili ng dark, light, o sundin ang setting ng device</string>
+    <string name="theme_light">Maliwanag</string>
+    <string name="theme_device">Device</string>
     <string name="color_palette">Paleta ng kulay</string>
     <string name="use_system_colors">Gamitin ang mga kulay ng system</string>
     <string name="enable_dynamic_theme">I-on ang dynamic na tema</string>
-    <string name="dark_theme">Madilim na tema</string>
+    <string name="dark_theme">Madilim</string>
     <string name="dark_theme_on">Naka-on</string>
     <string name="dark_theme_off">Naka-off</string>
     <string name="dark_theme_follow_system">Sundin ang system</string>

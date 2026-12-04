@@ -209,10 +209,13 @@
     <string name="theme_desc">ปรับแต่งธีมแอปของคุณ</string>
     <string name="theme_colors">ธีมและสี</string>
     <string name="theme_mode">โหมดธีม</string>
+    <string name="theme_mode_desc">เลือกโหมดมืด สว่าง หรือใช้การตั้งค่าของอุปกรณ์</string>
+    <string name="theme_light">สว่าง</string>
+    <string name="theme_device">อุปกรณ์</string>
     <string name="color_palette">ชุดสี</string>
     <string name="use_system_colors">ใช้สีของระบบ</string>
     <string name="enable_dynamic_theme">เปิดใช้ธีมแบบไดนามิก</string>
-    <string name="dark_theme">ธีมมืด</string>
+    <string name="dark_theme">มืด</string>
     <string name="dark_theme_on">เปิด</string>
     <string name="dark_theme_off">ปิด</string>
     <string name="dark_theme_follow_system">ใช้ตามระบบ</string>

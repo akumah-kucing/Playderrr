@@ -129,7 +129,7 @@
     <string name="appearance">Aparência</string>
     <string name="theme">Tema</string>
     <string name="enable_dynamic_theme">Ativar tema dinâmico</string>
-    <string name="dark_theme">Tema Escuro</string>
+    <string name="dark_theme">Escuro</string>
     <plurals name="n_month">
         <item quantity="one">%d mês</item>
         <item quantity="other">%d meses</item>
@@ -306,6 +306,9 @@
     <string name="theme_desc">Personalize o tema da aplicação</string>
     <string name="theme_colors">Tema e cores</string>
     <string name="theme_mode">Modo do tema</string>
+    <string name="theme_mode_desc">Escolha o modo escuro, claro ou siga a configuração do dispositivo</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_device">Dispositivo</string>
     <string name="color_palette">Paleta de cores</string>
     <string name="use_system_colors">Usar as cores do sistema</string>
     <string name="apple_music">Apple Music</string>

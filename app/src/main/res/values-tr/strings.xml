@@ -253,10 +253,13 @@
     <string name="theme_desc">Uygulama temanızı özelleştirin</string>
     <string name="theme_colors">Tema ve Renkler</string>
     <string name="theme_mode">Tema Modu</string>
+    <string name="theme_mode_desc">Koyu, açık modu seçin veya cihaz ayarını izleyin</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_device">Cihaz</string>
     <string name="color_palette">Renk Paleti</string>
     <string name="use_system_colors">Sistem renklerini kullan</string>
     <string name="enable_dynamic_theme">Dinamik temayı etkinleştir</string>
-    <string name="dark_theme">Koyu tema</string>
+    <string name="dark_theme">Koyu</string>
     <string name="dark_theme_on">Açık</string>
     <string name="dark_theme_off">Kapalı</string>
     <string name="dark_theme_follow_system">Sistemi izle</string>

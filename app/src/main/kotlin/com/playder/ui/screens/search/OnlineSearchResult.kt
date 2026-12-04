@@ -103,6 +103,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
 import com.playder.ui.component.navigateToTab
+import com.playder.ui.theme.PlayderTheme
 
 private val SearchCategories = listOf(
     R.string.filter_all to null,
@@ -408,6 +409,7 @@ private fun TopResultCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
+    val colors = PlayderTheme.colors
     val kind = stringResource(when (item) {
         is SongItem -> if (item.isVideoSong) R.string.search_type_video else R.string.search_type_song
         is AlbumItem -> R.string.search_type_album
@@ -470,9 +472,9 @@ private fun TopResultCard(
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.35f),
-                            0.55f to Color.Black.copy(alpha = 0.62f),
-                            1f to Color.Black.copy(alpha = 0.88f),
+                            0f to (if (colors.isDark) Color.Black else colors.page).copy(alpha = 0.35f),
+                            0.55f to (if (colors.isDark) Color.Black else colors.page).copy(alpha = 0.62f),
+                            1f to (if (colors.isDark) Color.Black else colors.page).copy(alpha = 0.94f),
                         )
                     )
             )
@@ -495,7 +497,7 @@ private fun TopResultCard(
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                    color = SearchColors.Primary,
+                    color = if (item.thumbnail != null && colors.isDark) Color.White else colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -503,7 +505,7 @@ private fun TopResultCard(
                 Text(
                     text = detail,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                    color = SearchColors.Secondary,
+                    color = if (item.thumbnail != null && colors.isDark) Color.White.copy(alpha = 0.72f) else colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

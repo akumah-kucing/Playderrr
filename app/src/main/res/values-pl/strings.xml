@@ -177,7 +177,7 @@
     <string name="settings">Ustawienia</string>
     <string name="appearance">Wygląd</string>
     <string name="enable_dynamic_theme">Włącz motyw dynamiczny</string>
-    <string name="dark_theme">Ciemny motyw</string>
+    <string name="dark_theme">Ciemny</string>
     <string name="dark_theme_on">Włącz</string>
     <string name="dark_theme_off">Wyłącz</string>
     <string name="dark_theme_follow_system">Zgodnie z systemem</string>
@@ -327,6 +327,9 @@
     <string name="theme_desc">Dostosuj motyw aplikacji</string>
     <string name="theme_colors">Motyw i kolory</string>
     <string name="theme_mode">Tryb motywu</string>
+    <string name="theme_mode_desc">Wybierz tryb ciemny, jasny lub ustawienie urządzenia</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_device">Urządzenie</string>
     <string name="color_palette">Paleta kolorów</string>
     <string name="use_system_colors">Użyj kolorów systemowych</string>
     <string name="apple_music">Apple Music</string>

@@ -210,10 +210,13 @@
     <string name="theme_desc">customize anda aplikasi tema</string>
     <string name="theme_colors">tema &amp; warna</string>
     <string name="theme_mode">tema mod</string>
+    <string name="theme_mode_desc">Pilih mod gelap, cerah atau ikut tetapan peranti</string>
+    <string name="theme_light">Cerah</string>
+    <string name="theme_device">Peranti</string>
     <string name="color_palette">warna palette</string>
     <string name="use_system_colors">use sistem warna</string>
     <string name="enable_dynamic_theme">dayakan dinamik tema</string>
-    <string name="dark_theme">dark tema</string>
+    <string name="dark_theme">Gelap</string>
     <string name="dark_theme_on">Hidup</string>
     <string name="dark_theme_off">Mati</string>
     <string name="dark_theme_follow_system">ikut sistem</string>

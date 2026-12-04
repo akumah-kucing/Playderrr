@@ -76,6 +76,9 @@
     <string name="theme_desc">تخصيص مظهر التطبيق</string>
     <string name="theme_colors">السمة والألوان</string>
     <string name="theme_mode">نمط السمة</string>
+    <string name="theme_mode_desc">اختر الوضع الداكن أو الفاتح أو اتبع إعداد جهازك</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_device">الجهاز</string>
     <string name="color_palette">لوحة الألوان</string>
     <string name="use_system_colors">استخدام ألوان النظام</string>
     <string name="apple_music">Apple Music</string>
@@ -198,7 +201,7 @@
     <string name="appearance">مظهر</string>
     <string name="theme">سمة</string>
     <string name="enable_dynamic_theme">فعل المظهر الديناميكي</string>
-    <string name="dark_theme">الوضع المظلم</string>
+    <string name="dark_theme">داكن</string>
     <string name="dark_theme_on">مفعل</string>
     <string name="dark_theme_off">متوقف</string>
     <string name="dark_theme_follow_system">اتبع النظام</string>

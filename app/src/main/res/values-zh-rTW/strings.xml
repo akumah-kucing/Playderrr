@@ -182,7 +182,7 @@
     <string name="appearance">外觀</string>
     <string name="theme">主題</string>
     <string name="enable_dynamic_theme">使用動態主題</string>
-    <string name="dark_theme">深色主題</string>
+    <string name="dark_theme">深色</string>
     <string name="dark_theme_on">開</string>
     <string name="dark_theme_off">關</string>
     <string name="dark_theme_follow_system">跟隨系統</string>
@@ -303,6 +303,9 @@
     <string name="theme_desc">自訂應用程式主題</string>
     <string name="theme_colors">主題與顏色</string>
     <string name="theme_mode">主題模式</string>
+    <string name="theme_mode_desc">選擇深色、淺色模式，或跟隨裝置設定</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_device">裝置</string>
     <string name="color_palette">調色板</string>
     <string name="use_system_colors">使用系統顏色</string>
     <string name="apple_music">Apple Music</string>

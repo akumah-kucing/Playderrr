@@ -201,7 +201,7 @@
     <string name="appearance">Vzhľad</string>
     <string name="theme">Téma</string>
     <string name="enable_dynamic_theme">Povoliť dynamickú tému</string>
-    <string name="dark_theme">Tmavý režim</string>
+    <string name="dark_theme">Tmavý</string>
     <string name="dark_theme_on">Zapnuté</string>
     <string name="dark_theme_off">Vypnuté</string>
     <string name="dark_theme_follow_system">Podľa systému</string>
@@ -328,6 +328,9 @@
     <string name="theme_desc">Prispôsobiť tému aplikácie</string>
     <string name="theme_colors">Téma a farby</string>
     <string name="theme_mode">Režim témy</string>
+    <string name="theme_mode_desc">Vyberte tmavý, svetlý režim alebo nastavenie zariadenia</string>
+    <string name="theme_light">Svetlý</string>
+    <string name="theme_device">Zariadenie</string>
     <string name="color_palette">Paleta farieb</string>
     <string name="use_system_colors">Použi farieb systemowych</string>
     <string name="apple_music">Apple Music</string>

@@ -210,10 +210,13 @@
     <string name="theme_desc">Προσαρμόστε το θέμα της εφαρμογής σας</string>
     <string name="theme_colors">Θέμα &amp; χρώματα</string>
     <string name="theme_mode">Λειτουργία θέματος</string>
+    <string name="theme_mode_desc">Επιλέξτε σκούρο, φωτεινό ή ακολουθήστε τη ρύθμιση της συσκευής</string>
+    <string name="theme_light">Φωτεινό</string>
+    <string name="theme_device">Συσκευή</string>
     <string name="color_palette">Παλέτα χρωμάτων</string>
     <string name="use_system_colors">Χρήση χρωμάτων συστήματος</string>
     <string name="enable_dynamic_theme">Ενεργοποίηση δυναμικού θέματος</string>
-    <string name="dark_theme">Σκοτεινό θέμα</string>
+    <string name="dark_theme">Σκούρο</string>
     <string name="dark_theme_on">Ενεργό</string>
     <string name="dark_theme_off">Ανενεργό</string>
     <string name="dark_theme_follow_system">Ακολουθεί το σύστημα</string>

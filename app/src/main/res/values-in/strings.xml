@@ -151,7 +151,7 @@
     <string name="settings">Pengaturan</string>
     <string name="appearance">Tampilan</string>
     <string name="enable_dynamic_theme">Aktifkan tema dinamis</string>
-    <string name="dark_theme">Tema gelap</string>
+    <string name="dark_theme">Gelap</string>
     <string name="dark_theme_on">Aktif</string>
     <string name="dark_theme_off">Nonaktif</string>
     <string name="dark_theme_follow_system">Ikuti sistem</string>
@@ -297,6 +297,9 @@
     <string name="theme_desc">Sesuaikan tema aplikasi</string>
     <string name="theme_colors">Tema &amp; warna</string>
     <string name="theme_mode">Mode tema</string>
+    <string name="theme_mode_desc">Pilih mode gelap, terang, atau ikuti setelan perangkat</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_device">Perangkat</string>
     <string name="color_palette">Palet warna</string>
     <string name="use_system_colors">Gunakan warna sistem</string>
     <string name="apple_music">Apple Music</string>

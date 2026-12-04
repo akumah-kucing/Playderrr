@@ -263,10 +263,13 @@
     <string name="theme_desc">Customize your app theme</string>
     <string name="theme_colors">Theme &amp; Colors</string>
     <string name="theme_mode">Theme Mode</string>
+    <string name="theme_mode_desc">Choose dark, light, or match your device setting</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_device">Device</string>
     <string name="color_palette">Color Palette</string>
     <string name="use_system_colors">Use system colors</string>
     <string name="enable_dynamic_theme">Enable dynamic theme</string>
-    <string name="dark_theme">Dark theme</string>
+    <string name="dark_theme">Dark</string>
     <string name="dark_theme_on">On</string>
     <string name="dark_theme_off">Off</string>
     <string name="dark_theme_follow_system">Follow system</string>
